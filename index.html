@@ -13,13 +13,16 @@
 <body>
 
 <main id="start" class="leaf spread">
-  <figure class="front"><img src="birds/h.webp" alt="Engraving of a brown owl looking straight at you"><figcaption>“What kind of bird are you?”</figcaption></figure>
+  <figure class="front">
+    <div class="perch"><div class="owl"><img src="birds/owl.webp" alt="Engraving of a brown owl looking straight at you" fetchpriority="high"><i class="lid"></i><i class="lid two"></i></div></div>
+    <figcaption>“What kind of bird are you?”</figcaption>
+  </figure>
   <div class="title">
     <h1 tabindex="-1">Chez Fifi Aviary</h1>
-    <p class="sub">Being a Field Guide to Thirty-Five Birds, and to the People Who Resemble Them</p>
-    <div class="orn" aria-hidden="true"></div>
+    <p class="sub">A field guide to thirty-five birds, and to the people who resemble them</p>
     <a class="btn" href="#welcome">Open the book</a>
   </div>
+  <div class="cover" aria-hidden="true"><div><b>Chez Fifi Aviary</b><span></span></div></div>
 </main>
 
 <main id="welcome" class="leaf spread" hidden>
@@ -30,28 +33,30 @@
   </div>
   <div class="ask">
     <h2>What kind of bird is everyone?</h2>
-    <p>First, look at all thirty-five birds. Notice who struts, who broods and who is mostly beak. Then meet the staff and give each person their bird.</p>
+    <p>Look over all thirty-five birds. Then meet the staff and give each person their bird.</p>
     <a class="btn" href="#birds">Show me the birds</a>
   </div>
 </main>
 
 <main id="birds" class="leaf" hidden>
-  <header><h1 tabindex="-1">The birds</h1><p>Have a good look. Tap one to see it larger.</p></header>
-  <div class="grid" id="bird-grid"></div>
+  <header><h1 tabindex="-1">The birds</h1><p>Tap one for a closer look.</p></header>
+  <div class="board" id="bird-board"></div>
   <div class="bar"><a class="btn" href="#staff">Meet the staff</a></div>
 </main>
 
 <main id="staff" class="leaf" hidden>
-  <header><h1 tabindex="-1">The staff</h1><p id="s-sub" role="status"></p></header>
-  <div class="grid" id="staff-grid"></div>
-  <div class="acts end"><a class="text" href="#birds">See the birds again</a><button id="undo" class="text">Undo last match</button><button id="again" class="text">Start over</button></div>
-  <div class="bar" id="s-bar"><a class="btn" id="s-go" href="#finish"></a></div>
+  <header><div class="top"><a class="text" href="#birds">Birds</a><h1 tabindex="-1">The staff</h1><button id="again" class="text">Start over</button></div><p id="s-sub"></p></header>
+  <div class="board" id="staff-board"></div>
+  <div class="bar"><p role="status"><span id="s-note"></span> <button id="undo" class="text">Undo</button></p><div class="pair"><button id="early" class="btn quiet">Submit now</button><button class="btn" id="s-go"></button></div></div>
 </main>
 
 <main id="choose" class="leaf" hidden>
-  <header class="prompt"><h1 id="c-title" tabindex="-1"></h1><p id="c-sub"></p><p id="hint"></p>
-    <div class="tools"><a class="text" href="#staff">Back to the staff</a><button id="clear" class="text">Take their bird away</button></div></header>
-  <div class="grid" id="choose-grid"></div>
+  <header><div class="top"><a class="text" href="#staff">Staff</a><h1 id="c-title" tabindex="-1"></h1><span></span></div></header>
+  <div class="board" id="choose-board"></div>
+  <div class="bar tray">
+    <div class="now" role="status"><img id="c-img" alt=""><p><b id="c-now"></b><span id="c-note"></span></p></div>
+    <div class="pair"><button id="remove" class="btn quiet">Remove</button><button id="onward" class="btn"></button></div>
+  </div>
 </main>
 
 <main id="finish" class="leaf" hidden>
@@ -60,9 +65,10 @@
     <button id="submit" class="btn">Submit my results</button><a class="text" href="#staff">Back to the staff</a></form>
   <div class="done" id="after" hidden>
     <div class="sign"><p id="score"></p>
-      <button id="share" class="btn" hidden>Send to Sam</button><button id="save" class="btn">Save my results</button><button id="copy" class="btn quiet">Copy as text</button>
+      <button id="share" class="btn" hidden>Send to Sam</button>
+      <div class="pair"><button id="save" class="btn">Save</button><button id="copy" class="btn quiet">Copy as text</button></div>
       <p id="f-msg" role="status"></p><button id="replay" class="text">Start over</button></div>
-    <img id="sheet" alt="Your results sheet: every member of staff with the bird you gave them" hidden>
+    <div class="paper"><img id="sheet" alt="Your results sheet: every member of staff with the bird you gave them" hidden></div>
   </div>
 </main>
 
