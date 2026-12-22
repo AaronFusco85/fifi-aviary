@@ -3,101 +3,75 @@
 <head>
 <meta charset="utf-8">
 <title>Chez Fifi Aviary</title>
-<meta name="claude:search" content="A bird matching game for a restaurant team. Players pick the bird they think they are, then match 35 illustrated birds to 35 names one at a time and see their field notes or score. It looks like a small theatre with pink curtains, hosted by a finch dressed as a sommelier. Also a guessing game, staff party game or quiz.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="A bird matching game for a restaurant team, designed like an old natural history book on vanilla paper. Visitors look through 35 illustrated bird plates, then open the staff list, tap a person and choose which bird they are, and submit for a percentage score and a results sheet to save. Also a staff party game, guessing game or field guide.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5e8cb">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Yeseva+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+DW+Pica+SC&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<main id="start" class="view stage">
-  <div class="valance"></div><div class="curtain left"></div><div class="curtain right"></div>
-  <div class="wall" aria-hidden="true">
-    <img src="birds/af.webp" alt=""><img src="birds/m.webp" alt=""><img src="birds/k.webp" alt=""><img src="birds/t.webp" alt="">
+<main id="start" class="leaf spread">
+  <figure class="front"><img src="birds/h.webp" alt="Engraving of a brown owl looking straight at you"><figcaption>“What kind of bird are you?”</figcaption></figure>
+  <div class="title">
+    <h1 tabindex="-1">Chez Fifi Aviary</h1>
+    <p class="sub">Being a Field Guide to Thirty-Five Birds, and to the People Who Resemble Them</p>
+    <div class="orn" aria-hidden="true"></div>
+    <a class="btn" href="#welcome">Open the book</a>
+  </div>
+</main>
+
+<main id="welcome" class="leaf spread" hidden>
+  <div class="letter">
+    <h1 tabindex="-1">Ladies and gentlemen, welcome to the Chez Fifi Aviary!</h1>
+    <p class="drop">Some birds are self-cast; others are the result of my highly unscientific interpretation of your essence. If you haven’t made it into the aviary, my apologies — I simply don’t know you well enough yet to confidently diagnose your inner bird.</p>
+    <p>Please don’t be offended. This is an exercise in silliness, not a personality assessment. If you think your bird is stupid, you’re more than welcome to come to my face and say, “My bird is stupid because you’re stupid, Sam.” All complaints will be received with love and absolutely no administrative action.</p>
   </div>
   <div class="ask">
-    <p>Chez Fifi Aviary</p>
-    <h1 tabindex="-1">What kind of bird are you?</h1>
-    <a class="btn" href="#welcome">Let’s find out</a>
+    <h2>What kind of bird is everyone?</h2>
+    <p>First, look at all thirty-five birds. Notice who struts, who broods and who is mostly beak. Then meet the staff and give each person their bird.</p>
+    <a class="btn" href="#birds">Show me the birds</a>
   </div>
-  <div class="floor"></div>
-  <svg class="host" viewBox="0 0 400 500" role="img" aria-label="A house finch dressed as a sommelier, standing on a wine barrel">
-    <defs><clipPath id="body"><path d="M200 62c62 0 82 48 88 96 9 70 6 170-88 170s-97-100-88-170c6-48 26-96 88-96z"/></clipPath></defs>
-    <ellipse cx="200" cy="486" rx="150" ry="13" fill="#3a1224" opacity=".35"/>
-    <path d="M92 372h216c18 36 18 78 0 114H92c-18-36-18-78 0-114z" fill="#b5733c"/>
-    <path d="M236 372h72c18 36 18 78 0 114h-72c10-36 10-78 0-114z" fill="#8f5529"/>
-    <path d="M140 372c-10 36-10 78 0 114M200 372v114M260 372c10 36 10 78 0 114" stroke="#7a451f" stroke-width="3" fill="none"/>
-    <path d="M84 392h232l5 15H79zM79 452h242l-5 15H84z" fill="#3f4a55"/>
-    <ellipse cx="200" cy="372" rx="108" ry="13" fill="#d3945a"/>
-    <g stroke="#6b4a3a" stroke-width="7" stroke-linecap="round" fill="none"><path d="M174 318v48M174 366l-16 6M174 366l14 7M226 318v48M226 366l-14 7M226 366l16 6"/></g>
-    <path d="M120 190c-34 30-44 84-28 124 22-12 40-44 44-86z" fill="#6f5140"/>
-    <path d="M104 238c-6 22-8 40-6 58M118 222c-6 22-8 44-8 62" stroke="#4d372c" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <g clip-path="url(#body)">
-      <path d="M90 40h220v300H90z" fill="#9c7a62"/>
-      <path d="M90 40h220v135c-40 34-180 34-220 0z" fill="#d6384e"/>
-      <path d="M235 40h75v150c-24 18-46 22-60 22 14-60 8-120-15-172z" fill="#b02640"/>
-      <path d="M90 214c26-24 54-34 72-34l38 52 38-52c18 0 46 10 72 34v130H90z" fill="#22304f"/>
-      <path d="M248 184c20 4 42 14 62 32v128h-70c22-46 26-104 8-160z" fill="#18233c"/>
-      <path d="M162 178l38 56 38-56z" fill="#fff"/>
-      <circle cx="200" cy="258" r="4" fill="#e9b53a"/><circle cx="200" cy="282" r="4" fill="#e9b53a"/><circle cx="200" cy="306" r="4" fill="#e9b53a"/>
-    </g>
-    <path d="M200 188l-30-15v30zM200 188l30-15v30z" fill="#e9b53a"/><circle cx="200" cy="188" r="7" fill="#c98f1e"/>
-    <path d="M150 190c0 60 20 82 50 86 30-4 50-26 50-86" fill="none" stroke="#dfe5ea" stroke-width="4" stroke-dasharray="7 4"/>
-    <ellipse cx="200" cy="284" rx="25" ry="13" fill="#eef2f5"/><ellipse cx="200" cy="282" rx="18" ry="7" fill="#7a1230"/><ellipse cx="194" cy="280" rx="6" ry="2" fill="#b8456a"/>
-    <path d="M182 66c2-22 12-32 22-36-2 10 0 16 4 20 6-8 14-12 22-12-8 8-10 18-8 30z" fill="#d6384e"/>
-    <circle cx="160" cy="118" r="15" fill="#fff"/><circle cx="240" cy="118" r="15" fill="#fff"/>
-    <g class="eyes"><circle cx="162" cy="119" r="10" fill="#21140f"/><circle cx="238" cy="119" r="10" fill="#21140f"/><circle cx="166" cy="115" r="3" fill="#fff"/><circle cx="242" cy="115" r="3" fill="#fff"/></g>
-    <path d="M144 98c8-7 20-8 28-3M256 98c-8-7-20-8-28-3" stroke="#7a1a2c" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M200 116c16 0 25 13 25 22-12 8-38 8-50 0 0-9 9-22 25-22z" fill="#d9b48a"/><path d="M175 138c12 8 38 8 50 0-3 14-14 22-25 22s-22-8-25-22z" fill="#a97f56"/>
-    <g class="wave">
-      <path d="M352 92c6 26 0 44-16 48l-3 0c-16-4-22-22-16-48z" fill="#fff" opacity=".75"/><path d="M315 112h39c0 16-7 26-18 28h-3c-11-2-18-12-18-28z" fill="#7a1230"/><path d="M334 140v44M318 186h32" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-      <path d="M276 200c30 0 48-14 58-44 14 10 16 30 8 48-12 28-36 44-60 46z" fill="#6f5140"/><path d="M294 222c18-4 32-16 40-34M296 236c18-4 32-14 40-28" stroke="#4d372c" stroke-width="4" fill="none" stroke-linecap="round"/>
-    </g>
-  </svg>
 </main>
 
-<main id="welcome" class="view note" hidden>
-  <div class="card">
-    <h1 id="w-title" tabindex="-1"></h1>
-    <p id="w-text"></p>
-    <div class="row"><button id="w-back" class="btn quiet">Back</button><button id="w-next" class="btn"></button></div>
-    <a class="skip" href="#pick">Skip to the birds</a>
+<main id="birds" class="leaf" hidden>
+  <header><h1 tabindex="-1">The birds</h1><p>Have a good look. Tap one to see it larger.</p></header>
+  <div class="grid" id="bird-grid"></div>
+  <div class="bar"><a class="btn" href="#staff">Meet the staff</a></div>
+</main>
+
+<main id="staff" class="leaf" hidden>
+  <header><h1 tabindex="-1">The staff</h1><p id="s-sub" role="status"></p></header>
+  <div class="grid" id="staff-grid"></div>
+  <div class="acts end"><a class="text" href="#birds">See the birds again</a><button id="undo" class="text">Undo last match</button><button id="again" class="text">Start over</button></div>
+  <div class="bar" id="s-bar"><a class="btn" id="s-go" href="#finish"></a></div>
+</main>
+
+<main id="choose" class="leaf" hidden>
+  <header class="prompt"><h1 id="c-title" tabindex="-1"></h1><p id="c-sub"></p><p id="hint"></p>
+    <div class="tools"><a class="text" href="#staff">Back to the staff</a><button id="clear" class="text">Take their bird away</button></div></header>
+  <div class="grid" id="choose-grid"></div>
+</main>
+
+<main id="finish" class="leaf" hidden>
+  <header><h1 id="f-title" tabindex="-1"></h1><p id="f-sub"></p></header>
+  <form class="sign" id="form"><label for="who">Sign your name</label><input id="who" type="text" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="go">
+    <button id="submit" class="btn">Submit my results</button><a class="text" href="#staff">Back to the staff</a></form>
+  <div class="done" id="after" hidden>
+    <div class="sign"><p id="score"></p>
+      <button id="share" class="btn" hidden>Send to Sam</button><button id="save" class="btn">Save my results</button><button id="copy" class="btn quiet">Copy as text</button>
+      <p id="f-msg" role="status"></p><button id="replay" class="text">Start over</button></div>
+    <img id="sheet" alt="Your results sheet: every member of staff with the bird you gave them" hidden>
   </div>
-  <div class="parade" id="parade" aria-hidden="true"></div>
 </main>
 
-<main id="pick" class="view" hidden>
-  <header class="band pink"><h1 tabindex="-1">Look at all the birds. Which one is you?</h1><p>Pick the one that feels right. Don’t overthink it, Sam didn’t.</p></header>
-  <div class="grid" id="pick-grid"></div>
-  <div class="dock"><p id="pick-say">No bird yet</p>
-    <label for="me">You are <select id="me"></select></label>
-    <button id="pick-go" class="btn">Start matching</button></div>
-</main>
+<dialog id="look" aria-label="Bird plates">
+  <button id="shut" class="text">Close</button>
+  <div id="track" tabindex="0" aria-label="Swipe through the birds"></div>
+  <div class="turn"><button id="prev" class="text">Previous</button><span id="place"></span><button id="next" class="text">Next</button></div>
+</dialog>
 
-<main id="match" class="view" hidden>
-  <header class="prompt">
-    <div class="q"><button id="prev" class="step" aria-label="Previous suspect">‹</button>
-      <div aria-live="polite"><h1 id="m-title" tabindex="-1"></h1><p id="m-sub"></p></div>
-      <button id="next" class="step" aria-label="Next suspect">›</button></div>
-    <div class="names" id="names"></div>
-    <div class="row"><span id="count"></span><button id="undo" class="text">Undo</button><button id="clear" class="text">Clear</button><a class="btn small" href="#results">Results</a></div>
-  </header>
-  <div class="grid" id="match-grid"></div>
-</main>
-
-<main id="results" class="view" hidden>
-  <header class="band pink"><h1 id="r-title" tabindex="-1"></h1><p id="r-sub"></p>
-    <div class="row"><a class="btn" href="#match">Keep matching</a><button id="copy" class="btn quiet">Copy my answers</button><button id="again" class="btn quiet">Start over</button></div></header>
-  <div class="me" id="r-me"></div>
-  <div class="pairs" id="pairs"></div>
-  <section class="key"><h2>Got the answer key?</h2>
-    <p>Paste it here, one match per line, like “Aaron – K”. It stays in this browser and grades your answers.</p>
-    <label for="key" class="vh">Answer key</label><textarea id="key" rows="6" placeholder="Aaron – A"></textarea>
-    <div class="row"><button id="grade" class="btn">Grade me</button><span id="key-msg" role="status"></span></div></section>
-</main>
-
-<footer>Chez Fifi Aviary. 35 birds. 35 suspects. Questionable methodology. No prize.</footer>
 <script src="data.js"></script><script src="answers.js"></script><script src="app.js"></script>
 </body>
 </html>

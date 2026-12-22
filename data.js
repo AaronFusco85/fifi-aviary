@@ -1,4 +1,4 @@
-// Birds in code order (A–AI), then the 35 suspects, then Sam's introduction.
+// Birds in code order (A–AI), then the 35 people. The words on the pages are in index.html.
 window.BIRDS = [
   "African Grey Parrot", "Albatross", "American Kestrel", "Andean Condor", "Atlantic Puffin",
   "Australian Magpie", "Baby Mourning Dove", "Brown Owl", "California Quail", "Canary",
@@ -13,12 +13,3 @@ window.SUSPECTS = ["Aaron", "Alex", "Anna", "Blake", "Brian", "Cam", "Danny", "D
   "Erikka", "Gabby", "Gracie", "Ivan", "Jesse", "Julien", "Kabir", "Lee", "Mary", "Michael", "Minerva",
   "MJ", "Mo", "Nico", "Nicole", "Noah", "Rosie", "Sam", "Sandra", "Stanley", "Tira", "Victor", "Will",
   "Zorig", "ZZ"];
-
-window.WELCOME = [
-  ["Ladies and gentlemen, welcome to the Chez Fifi Aviary!",
-   "Some birds are self-cast; others are the result of my highly unscientific interpretation of your essence. If you haven’t made it into the aviary, my apologies — I simply don’t know you well enough yet to confidently diagnose your inner bird."],
-  ["Please don’t be offended.",
-   "This is an exercise in silliness, not a personality assessment. If you think your bird is stupid, you’re more than welcome to come to my face and say, “My bird is stupid because you’re stupid, Sam.” All complaints will be received with love and absolutely no administrative action."],
-  ["Now, put your observational skills to the test",
-   "and match the birds to their human counterparts. The winner receives absolutely nothing. Not even a glass of wine. Happy birdwatching!"]
-];

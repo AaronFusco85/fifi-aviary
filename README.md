@@ -1,8 +1,8 @@
 # Chez Fifi Aviary
 
-A bird-matching game: pick the bird you are, then match 35 birds to 35 suspects. No prize.
+Look through 35 birds, then go down the staff list and give each person their bird. No prize.
 
-It's plain HTML, CSS and JavaScript, with nothing to install or build. Open `index.html` to play.
+It's plain HTML, CSS and JavaScript, with nothing to install or build. Put it online (below) to play. Opening `index.html` straight from a folder mostly works, but browsers block the results picture there.
 
 ## Put it online with GitHub Pages
 
@@ -12,14 +12,18 @@ It's plain HTML, CSS and JavaScript, with nothing to install or build. Open `ind
 
 On a free GitHub plan, Pages needs a public repository, so the names in `data.js` will be public.
 
-## Add the answers
+## Submitting results
 
-Either fill in `answers.js` (everyone gets graded automatically, but anyone who views the source can read it), or leave it empty and have players paste the key on the results page.
+People sign, submit and see one percentage, never which matches were right. After that their matches are locked, and they can save or send a one-page picture of them. The site itself doesn't send or store anything.
+
+## The answer key
+
+`answers.js` holds the key as scrambled codes, so it can't be read at a glance. Someone determined and technical could still work it out. To change it, open the site, run `makeKey({ Aaron: "K", ... })` in the browser console with everyone's bird code, and paste the result into `answers.js`.
 
 ## Files
 
-- `data.js`: birds, names and the welcome text
-- `answers.js`: the answer key, empty for now
+- `data.js`: birds and names
+- `answers.js`: the scrambled answer key
 - `app.js`, `style.css`, `index.html`: the game
 - `birds/`: one image per bird, named by its code
 - `print/`: the two-page paper version
