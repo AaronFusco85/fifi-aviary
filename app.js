@@ -22,8 +22,7 @@
   // makeKey({ Aaron: "K", Alex: "B", ... })
   window.makeKey = k => JSON.stringify(Object.entries(k).map(([n, c]) => scramble(n, c)).sort());
   const grade = () => Math.round(100 * SUSPECTS.filter(s => S.guesses[s] && ANSWERS.includes(scramble(s, S.guesses[s]))).length / SUSPECTS.length);
-  const HINTS = ["Is this bird a man or a woman?",
-    "The bird’s relative size (say, next to a human) might be a clue. Or not ;)",
+  const HINTS = ["The bird’s relative size (say, next to a human) might be a clue. Or not ;)",
     "Close your eyes and channel the information. You could be a psychic!"];
 
   // Each bird belongs to one person at a time, so a new guess frees the old one.
@@ -34,28 +33,19 @@
     if (code) S.guesses[name] = code; else delete S.guesses[name];
   }
 
-  // The next person without a bird, or -1 when everyone else has one.
-  function nextOpen() {
-    for (let i = 1; i < SUSPECTS.length; i++) {
-      const n = (S.at + i) % SUSPECTS.length;
-      if (!S.guesses[SUSPECTS[n]]) return n;
-    }
-    return -1;
-  }
-
   // The boards are built once and then updated in place, so nothing flickers.
   const birdTile = b => `<button class="tile" data-code="${b.code}" aria-label="${b.name}"><img src="${src(b.code)}" alt="" loading="lazy"><span class="nm">${b.name}</span><span class="tag"></span></button>`;
   $("bird-board").innerHTML = BIRDS.map(birdTile).join("");
   $("choose-board").innerHTML = BIRDS.map(birdTile).join("");
-  $("staff-board").innerHTML = SUSPECTS.map((s, i) => `<div class="cell"><button class="tile" data-i="${i}"><em>?</em><img alt="" hidden><b>${s}</b><span class="nm"></span></button><button class="x" data-x="${i}" hidden></button></div>`).join("");
+  $("staff-board").innerHTML = SUSPECTS.map((s, i) => `<div class="cell"><button class="tile" data-i="${i}"><em></em><img alt="" hidden><b>${s}</b><span class="nm"></span></button><button class="x" data-x="${i}" hidden></button></div>`).join("");
 
   const draw = {
     start() {},
-    welcome() {},
+    welcome() { turnTo(page); },
     birds() {},
     staff() {
       const n = Object.keys(S.guesses).length, sent = S.score !== null, done = n === SUSPECTS.length;
-      $("s-sub").textContent = sent ? "Submitted. Your matches are final." : n ? "Tap a name to match or change. Tap × to unmatch." : "Tap a person to give them a bird.";
+      $("s-sub").textContent = sent ? "Submitted. Your matches are final." : n ? "Tap a name to change it, or × to unmatch." : "Pick anyone, in any order.";
       SUSPECTS.forEach((s, i) => {
         const cell = $("staff-board").children[i], [tile, x] = cell.children, g = S.guesses[s], img = tile.querySelector("img");
         cell.classList.toggle("has", !!g);
@@ -67,11 +57,11 @@
       });
       $("s-note").textContent = S.note || (done ? "Everyone has a bird." : `${n} of ${SUSPECTS.length} matched.`);
       $("undo").hidden = sent || !S.note || !S.history.length;
-      $("s-go").textContent = sent ? "See my score" : done ? "Submit my results" : n ? "Next person" : "Start with " + SUSPECTS[0];
-      $("early").hidden = sent || done || !n;
+      $("s-go").textContent = sent ? "See my score" : done ? "Submit my results" : "Submit now";
+      $("s-go").classList.toggle("quiet", !sent && !done); $("s-go").hidden = !n;
     },
     choose() {
-      const name = SUSPECTS[S.at], mine = S.guesses[name], next = nextOpen();
+      const name = SUSPECTS[S.at], mine = S.guesses[name];
       $("c-title").textContent = `Which bird is ${name}?`;
       for (const t of $("choose-board").children) {
         const who = holder(t.dataset.code), on = t.dataset.code === mine;
@@ -84,8 +74,7 @@
       $("c-now").textContent = mine ? `${name} is the ${bird(mine).name}` : "";
       $("c-note").textContent = mine ? S.note || "Tap it again to unselect." : S.note || HINTS[S.at % HINTS.length];
       $("remove").hidden = !mine;
-      $("onward").textContent = next < 0 ? "Back to the staff" : `${mine ? "Next" : "Skip to"}${mine ? ":" : ""} ${SUSPECTS[next]}`;
-      $("onward").classList.toggle("quiet", !mine);
+      $("onward").textContent = mine ? "Done" : "Back to the staff"; $("onward").classList.toggle("quiet", !mine);
     },
     finish() {
       const n = Object.keys(S.guesses).length, sent = S.score !== null;
@@ -155,6 +144,7 @@
     const v = current();
     if ($("look").open) $("look").close();
     views.forEach(id => $(id).hidden = id !== v);
+    if (v === "start") turnTo(0);
     if (v !== "start") document.body.classList.add("opened"); // the cover only swings open once
     draw[v]();
     if (moved) {
@@ -164,6 +154,32 @@
     }
     last = v;
   }
+
+  // Sam's welcome: sheets that turn over like a book.
+  const sheets = [...$("sheets").children];
+  let page = 0;
+  function turnTo(i, moved) {
+    page = Math.max(0, Math.min(sheets.length - 1, i));
+    sheets.forEach((s, n) => {
+      s.classList.toggle("turned", n < page); s.inert = n !== page;
+      s.style.setProperty("--up", sheets.length - n); s.style.setProperty("--down", n + 1);
+    });
+    if (moved) sheets[page].querySelector(".btn").focus({ preventScroll: true });
+  }
+  $("sheets").onclick = e => {
+    if (e.target.closest(".turn-back")) turnTo(page - 1, true);
+    else if (!e.target.closest("a") && page < sheets.length - 1) turnTo(page + 1, true); // a tap anywhere turns the page
+  };
+  let from = null;
+  $("welcome").addEventListener("touchstart", e => { from = e.touches[0].clientX; }, { passive: true });
+  $("welcome").addEventListener("touchend", e => {
+    const d = e.changedTouches[0].clientX - from;
+    if (Math.abs(d) > 45) turnTo(page + (d < 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener("keydown", e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d && current() === "welcome") turnTo(page + d, true);
+  });
 
   // The closer look: one swipeable page per bird.
   const track = $("track");
@@ -199,7 +215,7 @@
   }
 
   $("bird-board").onclick = e => { const b = e.target.closest(".tile"); if (b) look(b.dataset.code); };
-  const open = i => { S.at = i; S.note = ""; if (current() === "choose") { show(true); $("choose-board").scrollTop = 0; } else location.hash = "choose"; };
+  const open = i => { S.at = i; S.note = ""; $("choose-board").scrollTop = 0; location.hash = "choose"; };
   function unmatch(name) {
     const was = bird(S.guesses[name]).name;
     assign(name, ""); S.note = `${name} is no longer the ${was}.`; show();
@@ -216,12 +232,8 @@
     assign(name, code); S.note = from ? `${from} needs a new bird now.` : ""; show();
   };
   $("remove").onclick = () => unmatch(SUSPECTS[S.at]);
-  $("onward").onclick = () => { const n = nextOpen(); if (n < 0) { S.note = ""; location.hash = "staff"; } else open(n); };
-  $("s-go").onclick = () => {
-    if (S.score !== null || Object.keys(S.guesses).length === SUSPECTS.length) location.hash = "finish";
-    else open(S.guesses[SUSPECTS[0]] ? (S.at = 0, nextOpen()) : 0);
-  };
-  $("early").onclick = () => { location.hash = "finish"; };
+  $("onward").onclick = () => { S.note = ""; location.hash = "staff"; };
+  $("s-go").onclick = () => { location.hash = "finish"; };
   $("undo").onclick = () => { const h = S.history.pop(); if (h) { S.guesses = h.guesses; S.note = "Undone."; show(); } };
   $("who").oninput = () => { $("submit").disabled = !signed() || !Object.keys(S.guesses).length; };
   $("form").onsubmit = e => {

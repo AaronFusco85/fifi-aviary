@@ -14,7 +14,7 @@
 
 <main id="start" class="leaf spread">
   <figure class="front">
-    <div class="perch"><div class="owl"><img src="birds/owl.webp" alt="Engraving of a brown owl looking straight at you" fetchpriority="high"><i class="lid"></i><i class="lid two"></i></div></div>
+    <div class="perch"><div class="owl"><img src="birds/owl.webp" alt="Engraving of a brown owl looking straight at you" fetchpriority="high"><img class="lid half" src="birds/owl-half.webp" alt=""><img class="lid shut" src="birds/owl-shut.webp" alt=""></div></div>
     <figcaption>“What kind of bird are you?”</figcaption>
   </figure>
   <div class="title">
@@ -25,16 +25,21 @@
   <div class="cover" aria-hidden="true"><div><b>Chez Fifi Aviary</b><span></span></div></div>
 </main>
 
-<main id="welcome" class="leaf spread" hidden>
-  <div class="letter">
-    <h1 tabindex="-1">Ladies and gentlemen, welcome to the Chez Fifi Aviary!</h1>
-    <p class="drop">Some birds are self-cast; others are the result of my highly unscientific interpretation of your essence. If you haven’t made it into the aviary, my apologies — I simply don’t know you well enough yet to confidently diagnose your inner bird.</p>
-    <p>Please don’t be offended. This is an exercise in silliness, not a personality assessment. If you think your bird is stupid, you’re more than welcome to come to my face and say, “My bird is stupid because you’re stupid, Sam.” All complaints will be received with love and absolutely no administrative action.</p>
-  </div>
-  <div class="ask">
-    <h2>What kind of bird is everyone?</h2>
-    <p>Look over all thirty-five birds. Then meet the staff and give each person their bird.</p>
-    <a class="btn" href="#birds">Show me the birds</a>
+<main id="welcome" class="leaf book" hidden>
+  <div class="side endpaper" aria-hidden="true"><img src="birds/page-1.webp" alt=""></div>
+  <div id="sheets">
+    <section class="sheet" aria-label="Page 1 of 4">
+      <div class="side front-side"><div class="pic"><img src="birds/page-1.webp" alt=""></div><div class="words"><h1 id="w1" tabindex="-1">Ladies and gentlemen, welcome to the Chez Fifi Aviary!</h1></div><div class="foot"><button class="btn turn-on">Turn the page</button><span class="folio" aria-hidden="true">1</span></div></div><div class="side back" aria-hidden="true"><img src="birds/page-2.webp" alt=""></div>
+    </section>
+    <section class="sheet" aria-label="Page 2 of 4">
+      <div class="side front-side"><div class="pic"><img src="birds/page-2.webp" alt=""></div><div class="words"><p class="drop">Some birds are self-cast; others are the result of my highly unscientific interpretation of your essence.</p><p>If you haven’t made it into the aviary, my apologies — I simply don’t know you well enough yet to confidently diagnose your inner bird.</p></div><div class="foot"><button class="btn turn-on">Turn the page</button><button class="text turn-back">Back a page</button><span class="folio" aria-hidden="true">2</span></div></div><div class="side back" aria-hidden="true"><img src="birds/page-3.webp" alt=""></div>
+    </section>
+    <section class="sheet" aria-label="Page 3 of 4">
+      <div class="side front-side"><div class="pic"><img src="birds/page-3.webp" alt=""></div><div class="words"><p class="drop">Please don’t be offended. This is an exercise in silliness, not a personality assessment.</p><p>If you think your bird is stupid, you’re more than welcome to come to my face and say, “My bird is stupid because you’re stupid, Sam.” All complaints will be received with love and absolutely no administrative action.</p></div><div class="foot"><button class="btn turn-on">Turn the page</button><button class="text turn-back">Back a page</button><span class="folio" aria-hidden="true">3</span></div></div><div class="side back" aria-hidden="true"><img src="birds/page-4.webp" alt=""></div>
+    </section>
+    <section class="sheet" aria-label="Page 4 of 4">
+      <div class="side front-side"><div class="pic"><img src="birds/page-4.webp" alt=""></div><div class="words"><p class="drop">Now, put your observational skills to the test and match the birds to their human counterparts.</p><p>The winner receives absolutely nothing. Not even a glass of wine.</p><p class="happy">Happy birdwatching!</p></div><div class="foot"><a class="btn" href="#staff">Meet the staff</a><a class="text" href="#birds">See all the birds first</a><button class="text turn-back">Back a page</button><span class="folio" aria-hidden="true">4</span></div></div>
+    </section>
   </div>
 </main>
 
@@ -46,8 +51,8 @@
 
 <main id="staff" class="leaf" hidden>
   <header><div class="top"><a class="text" href="#birds">Birds</a><h1 tabindex="-1">The staff</h1><button id="again" class="text">Start over</button></div><p id="s-sub"></p></header>
-  <div class="board" id="staff-board"></div>
-  <div class="bar"><p role="status"><span id="s-note"></span> <button id="undo" class="text">Undo</button></p><div class="pair"><button id="early" class="btn quiet">Submit now</button><button class="btn" id="s-go"></button></div></div>
+  <div class="board list" id="staff-board"></div>
+  <div class="bar"><p role="status"><span id="s-note"></span> <button id="undo" class="text">Undo</button></p><button class="btn" id="s-go"></button></div>
 </main>
 
 <main id="choose" class="leaf" hidden>
@@ -55,7 +60,7 @@
   <div class="board" id="choose-board"></div>
   <div class="bar tray">
     <div class="now" role="status"><img id="c-img" alt=""><p><b id="c-now"></b><span id="c-note"></span></p></div>
-    <div class="pair"><button id="remove" class="btn quiet">Remove</button><button id="onward" class="btn"></button></div>
+    <div class="pair"><button id="remove" class="btn quiet">Remove</button><button id="onward" class="btn">Done</button></div>
   </div>
 </main>
 

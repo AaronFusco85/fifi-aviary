@@ -25,5 +25,5 @@ People sign, submit and see one percentage, never which matches were right. Afte
 - `data.js`: birds and names
 - `answers.js`: the scrambled answer key
 - `app.js`, `style.css`, `index.html`: the game
-- `birds/`: one sharpened image per bird, named by its code, plus the owl for the cover
+- `birds/`: one sharpened image per bird, named by its code, plus the cover owl, its eyelids and the four cut-out birds for the welcome pages
 - `print/`: the two-page paper version
