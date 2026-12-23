@@ -90,8 +90,9 @@
       if (sent) { $("score").textContent = `${S.score}% correct`; $("post").hidden = !!S.posted; signing(); if (!sheet) makeSheet(); }
     },
     leaders() {
-      $("l-back").textContent = S.score !== null ? "Back to my score" : "Back to the book";
-      $("l-back").href = S.score !== null ? "#finish" : "#start";
+      const playing = Object.keys(S.guesses).length;
+      $("l-back").textContent = S.score !== null ? "Back to my score" : playing ? "Back to the game" : "Play the game";
+      $("l-back").href = S.score !== null ? "#finish" : playing ? "#staff" : "#start";
       loadBoard();
     }
   };
@@ -346,7 +347,7 @@
   addEventListener("hashchange", () => show(true));
   // Nothing is stored: every visit starts at the cover with no matches.
   try { localStorage.removeItem("chez-fifi-aviary"); } catch {} // clears picks saved by earlier versions
-  if (location.hash) location.hash = "";
+  if (location.hash && location.hash !== "#leaders") location.hash = ""; // a shared link can open the leaderboard directly
   if (!BOARD.url) document.querySelectorAll(".go-board, #post-go").forEach(e => e.remove());
   $("who").value = "";
   show();

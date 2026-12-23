@@ -114,6 +114,8 @@ html{background:var(--cloth)}
 footer{height:var(--foot);display:flex;flex-direction:column;justify-content:center;padding:0 10px var(--b);background:var(--cloth);color:#efe0ba;text-align:center;font-size:clamp(11.5px,3.4vw,13.5px);line-height:1.22}
 footer b{font:400 1.12em/1.25 "IM Fell DW Pica","Iowan Old Style",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gilt)}
 
+footer a{display:inline-block;color:#fbf2dc;font-style:italic;text-underline-offset:3px;padding:2px 8px;margin:-2px 0}
+
 /* Submitting */
 .sign{flex:none;display:grid;gap:9px;width:min(380px,100%);margin-inline:auto;text-align:center;justify-items:center;align-content:start}.sign>.btn,input{width:100%}
 .sign label{font-style:italic;font-size:21px;margin-top:10px}.sign p{color:var(--soft);line-height:1.2}.sign #f-msg:empty{display:none}
@@ -130,7 +132,7 @@ input{font:inherit;font-size:24px;color:inherit;text-align:center;min-height:54p
 @media(max-height:600px) and (max-width:759px){.words{font-size:17px;line-height:1.3}.foot{padding-top:8px}.turn-back{min-height:36px}}
 /* Short phones: tighten everything rather than scroll */
 @media(max-height:620px) and (max-width:759px){
-  :root{--foot:calc(50px + var(--b))}footer{display:block;padding-top:4px;font-size:11.5px;line-height:1.2}footer b{font-size:1em}
+  :root{--foot:calc(50px + var(--b))}footer{display:block;padding-top:4px;font-size:11.5px;line-height:1.2}footer b{font-size:1em}footer div{display:inline}footer a{padding:0 4px;margin:0}
   #s-sub,#start .sub{display:none}.reveal{padding-top:8px;font-size:15px}.reveal h2{font-size:21px}.reveal .when{font-size:17px}.leaf{padding-top:calc(6px + var(--t));padding-bottom:8px}.bar{padding-top:6px;gap:4px}.btn{min-height:44px}.now{height:55px}.now img{height:50px}.now b{font-size:17px}.now span{font-size:15px;line-height:1.1;display:block}.call{gap:6px;padding-bottom:10px;font-size:16.5px;line-height:1.25}.call>img{height:15svh}.call h2{font-size:31px}.call .cry{font-size:20px;margin-bottom:4px}.fine{padding-top:7px}.list{grid-template-rows:repeat(12,minmax(26px,1fr))}.board:not(.list){grid-auto-rows:minmax(42px,1fr)}
 }
 
@@ -149,7 +151,7 @@ input{font:inherit;font-size:24px;color:inherit;text-align:center;min-height:54p
 
 /* Tablet and up: the page sits inside its cloth boards */
 @media(min-width:760px){
-  :root{--foot:64px}body{padding:22px 22px 0}footer{font-size:14.5px;display:block;padding-top:17px}footer b{display:block}
+  :root{--foot:64px}body{padding:22px 22px 0}footer{font-size:14.5px;display:block;padding-top:17px}
   .leaf{height:calc(var(--h) - 22px - var(--foot));max-width:1280px;margin:auto;padding:24px 44px 26px;box-shadow:0 0 0 1px #0003,3px 3px 0 #dcc794,6px 6px 0 #f5e8cb,9px 9px 0 #cdb580,0 14px 40px #0007}
   .spread{display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,8vw,116px);align-items:center}
   .spread::before{content:"";position:absolute;inset:0 calc(50% - 60px);background:linear-gradient(90deg,#0000,#8a642c3d 48%,#5a3d1866 50%,#8a642c30 52%,#0000);pointer-events:none}
