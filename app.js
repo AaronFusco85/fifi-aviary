@@ -146,7 +146,7 @@
   let last = "start";
   function show(moved) {
     const v = current();
-    for (const d of ["look", "hotline"]) if ($(d).open) $(d).close();
+    for (const d of ["look", "hotline", "notice"]) if ($(d).open) $(d).close();
     document.querySelectorAll("[data-hotline]").forEach(b => b.hidden = S.score !== null);
     views.forEach(id => $(id).hidden = id !== v);
     if (v === "start") turnTo(0);
@@ -285,6 +285,9 @@
   $("h-text").onclick = spend;
   $("h-copy").onclick = e => { copy(e.currentTarget, plea); spend(); };
   $("hang-up").onclick = () => $("hotline").close();
+
+  document.querySelectorAll("[data-notice]").forEach(b => b.onclick = () => $("notice").showModal());
+  $("n-shut").onclick = () => $("notice").close();
 
   let sure;
   $("again").onclick = $("replay").onclick = e => {
