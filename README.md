@@ -20,6 +20,10 @@ People sign, submit and see one percentage, never which matches were right. Afte
 
 Each player gets one clue per game. The button opens a prewritten email to the address in `data.js` (`SAM_EMAIL`), which also receives results. Because nothing is stored, a new visit gets a new lifeline.
 
+## The leaderboard
+
+After submitting, people can post their name and percentage to a Google Sheet, and the site reads the leaderboard back from it. Each name can post once. To remove someone, delete their row. `leaderboard-script.txt` goes in the sheet under Extensions > Apps Script, deployed as a web app; its address goes in `BOARD` in `data.js`. Scores are worked out in the browser, so a determined cheat could post a fake one.
+
 ## The answer key
 
 `answers.js` holds the key as scrambled codes, so it can't be read at a glance. Someone determined and technical could still work it out. To change it, open the site, run `makeKey({ Aaron: "K", ... })` in the browser console with everyone's bird code, and paste the result into `answers.js`.

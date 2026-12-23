@@ -1,9 +1,9 @@
 {
   const $ = id => document.getElementById(id);
-  const views = ["start", "welcome", "birds", "staff", "choose", "finish"];
+  const views = ["start", "welcome", "birds", "staff", "choose", "finish", "leaders"];
   const src = code => `birds/${code.toLowerCase()}.webp`;
   const bird = code => BIRDS.find(b => b.code === code);
-  const fresh = () => ({ at: 0, guesses: {}, history: [], score: null, note: "", called: false });
+  const fresh = () => ({ at: 0, guesses: {}, history: [], score: null, note: "", called: false, posted: "" });
   let S = fresh();
   // Google Images, always in a separate tab so the game stays open where it was.
   const photos = b => `https://www.google.com/search?udm=2&q=${encodeURIComponent(b.name.replace("Mike Tyson’s Pigeon", "Mike Tyson pigeon").replace(/^(?!Mike)(.*)$/, "$1 bird"))}`;
@@ -86,10 +86,44 @@
       $("f-sub").textContent = sent ? "Now you are officially a Chez Fifi Birder. Welcome to the CF Audubon Society."
         : n === SUSPECTS.length ? "All 35 matched. Once you submit, your matches are final."
         : `${n} of ${SUSPECTS.length} matched. Blanks count as wrong, and once you submit, your matches are final.`;
-      $("form").hidden = sent; $("after").hidden = !sent; $("submit").disabled = !signed() || !n;
-      if (sent) { $("mail").href = mailto(`Aviary results: ${signed()}, ${S.score}%`, report()); $("score").textContent = `${S.score}% correct`; if (!sheet) makeSheet(); }
+      $("form").hidden = sent; $("after").hidden = !sent; $("submit").disabled = !n;
+      if (sent) { $("score").textContent = `${S.score}% correct`; $("post").hidden = !!S.posted; signing(); if (!sheet) makeSheet(); }
+    },
+    leaders() {
+      $("l-back").textContent = S.score !== null ? "Back to my score" : "Back to the book";
+      $("l-back").href = S.score !== null ? "#finish" : "#start";
+      loadBoard();
     }
   };
+
+  // The leaderboard. Names and scores live in a Google Sheet behind a small script; matches never leave this page.
+  // Sending plain text and no cookies keeps Google's script happy with requests from another site.
+  const api = async (query, init) => {
+    const r = await fetch(BOARD.url + query, { credentials: "omit", ...init });
+    if (!r.ok) throw r.status;
+    return r.json();
+  };
+  async function loadBoard() {
+    const list = $("ranks");
+    $("l-sub").textContent = list.children.length ? "" : "Consulting the records…";
+    try {
+      const rows = (await api(`?t=${Date.now()}`)).rows.sort((a, b) => b.score - a.score), place = s => rows.findIndex(x => x.score === s) + 1; // ties share a place
+      list.replaceChildren(...rows.map(x => {
+        const li = document.createElement("li"), cells = [place(x.score), x.name, `${x.score}%`].map(t => Object.assign(document.createElement("span"), { textContent: t }));
+        li.append(...cells); if (S.posted && x.name === S.posted) li.className = "me";
+        return li;
+      }));
+      list.style.setProperty("--rows", Math.max(12, Math.ceil(rows.length / 2))); list.classList.toggle("two", rows.length > 12);
+      const mine = rows.find(x => x.name === S.posted);
+      $("l-sub").textContent = !rows.length ? "No birders on record yet. History awaits." : mine ? `You are number ${place(mine.score)} of ${rows.length}.` : `${rows.length} certified ${rows.length === 1 ? "birder" : "birders"}. No prize.`;
+      list.querySelector(".me")?.scrollIntoView({ block: "nearest" });
+    } catch { $("l-sub").textContent = "The records couldn’t be reached. Try Refresh."; }
+  }
+  // The email carries whatever name is in the box.
+  function signing() {
+    if (BOARD.url) $("post-go").disabled = !signed();
+    $("mail").href = mailto(`Aviary results: ${signed() || "an anonymous birder"}, ${S.score}%`, report());
+  }
 
   // The results sheet: one picture with every match, drawn in the browser.
   let sheet = null, turnNo = 0;
@@ -115,7 +149,7 @@
       };
       write("Chez Fifi Aviary", W / 2, 132, 84);
       const day = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-      write(`${name ? `As observed by ${name}` : "As observed by"}${name ? `, ${day}` : " . . ."}`, W / 2, 192, 38, "italic ");
+      write(`${name ? `As observed by ${name}` : "As observed by an anonymous birder"}, ${day}`, W / 2, 192, 38, "italic ");
       SUSPECTS.forEach((s, i) => {
         const cx = 60 + cw * (i % 5) + cw / 2, top = 226 + ch * Math.floor(i / 5), p = pics[i];
         if (p) {
@@ -139,6 +173,7 @@
 
   function current() {
     const v = location.hash.slice(1);
+    if (v === "leaders" && !BOARD.url) return "start";
     return v === "choose" && S.score !== null ? "staff" : views.includes(v) ? v : "start";
   }
   let last = "start";
@@ -238,15 +273,27 @@
   $("onward").onclick = () => { S.note = ""; location.hash = "staff"; };
   $("s-go").onclick = () => { location.hash = "finish"; };
   $("undo").onclick = () => { const h = S.history.pop(); if (h) { S.guesses = h.guesses; S.note = "Undone."; show(); } };
-  $("who").oninput = () => { $("submit").disabled = !signed() || !Object.keys(S.guesses).length; };
-  $("form").onsubmit = e => {
+  let typing;
+  $("who").oninput = () => { signing(); clearTimeout(typing); typing = setTimeout(makeSheet, 400); };
+  $("post").onsubmit = async e => {
     e.preventDefault();
-    if (!signed() || !Object.keys(S.guesses).length) return;
-    S.score = grade(); S.history = []; sheet = null; $("sheet").hidden = true; $("f-msg").textContent = "";
-    $("who").blur(); show(true);
+    const name = signed(), b = $("post-go"); if (!name || b.disabled) return;
+    b.disabled = true; $("p-msg").textContent = "Posting…"; $("who").blur();
+    try {
+      const r = await api("", { method: "POST", body: JSON.stringify({ name, score: S.score }) });
+      if (r.error === "taken") { $("p-msg").textContent = "That name is already on the board. Add an initial?"; b.disabled = false; return; }
+      if (!r.ok) throw r.error;
+      S.posted = r.name; $("p-msg").textContent = "Posted."; location.hash = "leaders";
+    } catch { $("p-msg").textContent = "That didn’t post. Check your connection and try again."; b.disabled = false; }
+  };
+  $("l-again").onclick = loadBoard;
+  $("submit").onclick = () => {
+    if (!Object.keys(S.guesses).length) return;
+    S.score = grade(); S.history = []; sheet = null; $("sheet").hidden = true; $("f-msg").textContent = $("p-msg").textContent = "";
+    show(true);
   };
   const mailto = (subject, body) => `mailto:${SAM_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
-  const report = () => `Chez Fifi Aviary, as observed by ${signed()} (${S.score}% correct)\n\n` + SUSPECTS.map(s => `${s} – ${S.guesses[s] ? bird(S.guesses[s]).name : "?"}`).join("\n");
+  const report = () => `Chez Fifi Aviary, as observed by ${signed() || "an anonymous birder"} (${S.score}% correct)\n\n` + SUSPECTS.map(s => `${s} – ${S.guesses[s] ? bird(S.guesses[s]).name : "?"}`).join("\n");
   $("copy").onclick = e => copy(e.currentTarget, report());
   $("mail").onclick = () => { $("f-msg").textContent = `Press send in your email. No email app? Copy it to ${SAM_EMAIL}`; };
   $("save").onclick = async () => {
@@ -298,6 +345,7 @@
   // Nothing is stored: every visit starts at the cover with no matches.
   try { localStorage.removeItem("chez-fifi-aviary"); } catch {} // clears picks saved by earlier versions
   if (location.hash) location.hash = "";
+  if (!BOARD.url) document.querySelectorAll(".go-board, #post-go").forEach(e => e.remove());
   $("who").value = "";
   show();
 }

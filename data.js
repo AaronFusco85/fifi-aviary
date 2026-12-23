@@ -17,3 +17,7 @@ window.SUSPECTS = ["Aaron", "Alex", "Anna", "Blake", "Brian", "Cam", "Danny", "D
 // Where hotline pleas and results are emailed. Kept in two parts so address-harvesting bots are less
 // likely to pick it up, but anyone who plays can see it.
 window.SAM_EMAIL = ["ipomoea.azul", "gmail.com"].join("@");
+
+// The leaderboard: the web address of the Google Sheet's script (see leaderboard-script.txt).
+// Leave it empty to turn the leaderboard off.
+window.BOARD = { url: "" };
