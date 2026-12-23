@@ -9,7 +9,7 @@ window.BIRDS = [
   "Sandpiper", "Toucan", "Turkey Vulture", "White Dove", "White Tern"
 ].map((name, i) => ({ code: (i > 25 ? "A" : "") + String.fromCharCode(65 + i % 26), name }));
 
-window.SUSPECTS = ["Aaron", "Alex", "Anna", "Blake", "Brian", "Cam", "Danny", "Dante", "Daoud", "Dee",
+window.SUSPECTS = ["Aaron", "Alex", "Anna", "Blake", "Brian", "Cam", "Danny", "Dante", "Daoud", "Deepesh",
   "Erikka", "Gabby", "Gracie", "Ivan", "Jesse", "Julien", "Kabir", "Lee", "Mary", "Michael", "Minerva",
   "MJ", "Mo", "Nico", "Nicole", "Noah", "Rosie", "Sam", "Sandra", "Stanley", "Tira", "Victor", "Will",
   "Zorig", "ZZ"];

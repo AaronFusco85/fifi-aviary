@@ -134,7 +134,7 @@ input{font:inherit;font-size:24px;color:inherit;text-align:center;min-height:54p
   #s-sub,#start .sub{display:none}.reveal{padding-top:8px;font-size:15px}.reveal h2{font-size:21px}.reveal .when{font-size:17px}.leaf{padding-top:calc(6px + var(--t));padding-bottom:8px}.bar{padding-top:6px;gap:4px}.btn{min-height:44px}.now{height:55px}.now img{height:50px}.now b{font-size:17px}.now span{font-size:15px;line-height:1.1;display:block}.call{gap:6px;padding-bottom:10px;font-size:16.5px;line-height:1.25}.call>img{height:15svh}.call h2{font-size:31px}.call .cry{font-size:20px;margin-bottom:4px}.fine{padding-top:7px}.list{grid-template-rows:repeat(12,minmax(26px,1fr))}.board:not(.list){grid-auto-rows:minmax(42px,1fr)}
 }
 
-@media(max-width:350px){:root{--foot:calc(64px + var(--b))}}
+@media(max-width:350px){:root{--foot:calc(64px + var(--b))}.list .tile{gap:3px;padding:2px 15px 2px 2px}.list .tile img,.list .tile em{width:20px}.list .tile b{font-size:14px}.list .x{padding-right:1px}.list .x::before{width:14px;height:14px;font-size:14px}}
 
 /* Tablet and up: the page sits inside its cloth boards */
 @media(min-width:760px){
