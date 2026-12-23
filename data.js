@@ -14,7 +14,7 @@ window.SUSPECTS = ["Aaron", "Alex", "Anna", "Blake", "Brian", "Cam", "Danny", "D
   "MJ", "Mo", "Nico", "Nicole", "Noah", "Rosie", "Sam", "Sandra", "Stanley", "Tira", "Victor", "Will",
   "Zorig", "ZZ"];
 
-// Where hotline pleas and results are emailed. Kept in two parts so address-harvesting bots are less
+// Where results are emailed. Kept in two parts so address-harvesting bots are less
 // likely to pick it up, but anyone who plays can see it.
 window.SAM_EMAIL = ["ipomoea.azul", "gmail.com"].join("@");
 

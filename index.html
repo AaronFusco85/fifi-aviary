@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Chez Fifi Aviary</title>
-<meta name="claude:search" content="A bird matching game for a restaurant team, designed like an old natural history book on vanilla paper. Visitors look through 35 illustrated bird plates, then open the staff list, tap a person and choose which bird they are, and submit for a percentage score and a results sheet to save. Also a staff party game, guessing game or field guide.">
+<meta name="claude:search" content="The Chez Fifi Aviary, a staff competition designed like an old natural history book. Entrants look over 35 illustrated birds, match each one to a colleague, submit for a percentage score and post it to a top ten leaderboard. Also a matching contest or staff party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5e8cb">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+DW+Pica+SC&display=swap">
-<link rel="stylesheet" href="style.css?v=f681119f">
+<link rel="stylesheet" href="style.css?v=ace98f71">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
   </figure>
   <div class="title">
     <h1 tabindex="-1">Chez Fifi Aviary</h1>
-    <p class="sub">A field guide to thirty-five birds, and to the people who resemble them</p>
+    <p class="sub">The official staff competition: thirty-five birds, thirty-five colleagues, one leaderboard</p>
     <a class="btn" href="#welcome">Open the book</a>
     <section class="reveal"><h2>The Grand Reveal</h2><p class="when">January 3, 2027</p><p>The official answer key will be unveiled at the Chez Fifi party on January 3rd.</p><div class="rest"><p>Until then, all bird identities remain strictly confidential. Speculation, conspiracy theories and heated ornithological debates are encouraged.</p><p class="fine">All casting decisions are final, entirely subjective, and scientifically indefensible.</p></div><div class="links"><button class="text" data-notice>Read the official notice</button><a class="text go-board" href="#leaders">Leaderboard</a></div></section>
   </div>
@@ -45,19 +45,19 @@
 </main>
 
 <main id="birds" class="leaf" hidden>
-  <header><h1 tabindex="-1">Meet the birds</h1><p>Tap one for a closer look. Then match them to the staff.</p></header>
+  <header><h1 tabindex="-1">Meet the birds</h1><p>Study the field. Tap one for a closer look.</p></header>
   <div class="board" id="bird-board"></div>
-  <div class="bar"><a class="btn" href="#staff">Choose who’s who</a></div>
+  <div class="bar"><a class="btn" href="#staff">Begin matching</a></div>
 </main>
 
 <main id="staff" class="leaf" hidden>
   <header><div class="top"><a class="text" href="#birds">Birds</a><h1 tabindex="-1">The staff</h1><button id="again" class="text">Start over</button></div><p id="s-sub"></p></header>
   <div class="board list" id="staff-board"></div>
-  <div class="bar"><p role="status"><span id="s-note"></span> <button id="undo" class="text">Undo</button></p><div class="pair"><button class="btn quiet" data-hotline>Bird Hotline</button><button class="btn" id="s-go"></button></div></div>
+  <div class="bar"><p role="status"><span id="s-note"></span> <button id="undo" class="text">Undo</button></p><div class="pair"><button class="btn" id="s-go"></button></div></div>
 </main>
 
 <main id="choose" class="leaf" hidden>
-  <header><div class="top"><a class="text" href="#staff">Staff</a><h1 id="c-title" tabindex="-1"></h1><button class="text" data-hotline>Hotline</button></div></header>
+  <header><div class="top"><a class="text" href="#staff">Staff</a><h1 id="c-title" tabindex="-1"></h1><span></span></div></header>
   <div class="board" id="choose-board"></div>
   <div class="bar tray">
     <div class="now" role="status"><img id="c-img" alt=""><p><b id="c-now"></b><span id="c-note"></span></p><a id="c-photos" class="text" target="_blank" rel="noopener">Photos</a></div>
@@ -67,7 +67,7 @@
 
 <main id="finish" class="leaf" hidden>
   <header><h1 id="f-title" tabindex="-1"></h1><p id="f-sub"></p></header>
-  <div class="sign" id="form"><button id="submit" class="btn">Submit my results</button><a class="text" href="#staff">Back to the staff</a></div>
+  <div class="sign" id="form"><button id="submit" class="btn">Submit my entry</button><a class="text" href="#staff">Back to the staff</a></div>
   <div class="done" id="after" hidden>
     <div class="sign"><p id="score"></p>
       <form id="post"><label for="who">Enter your name</label><div class="pair"><input id="who" type="text" maxlength="24" autocomplete="name" autocapitalize="words" enterkeyhint="send" placeholder="Your name"><button id="post-go" class="btn">Post my score</button></div></form>
@@ -92,26 +92,6 @@
   <div class="turn"><button id="prev" class="text">Previous</button><span id="place"></span><button id="next" class="text">Next</button></div>
 </dialog>
 
-<dialog id="hotline" aria-labelledby="h-title">
-  <button id="hang-up" class="text">Close</button>
-  <div class="call">
-    <img src="birds/page-2.webp" alt="">
-    <h2 id="h-title">The Bird Hotline</h2>
-    <div id="h-open">
-      <p class="cry">Experiencing ornithological distress?</p>
-      <p>You are entitled to ONE cryptic clue from the game’s creator. Use it wisely. The hotline will not identify the bird for you.</p>
-    </div>
-    <div id="h-spent" hidden>
-      <p class="cry">Your lifeline has been used.</p>
-      <p>The hotline thanks you for your distress. No further clues will be issued.</p>
-    </div>
-    <a id="h-send" class="btn">Email the Bird Hotline</a>
-    <button id="h-copy" class="text">Copy the message instead</button>
-    <p id="h-to"></p>
-    <p class="fine">One lifeline per player. No judgment. Questionable assistance guaranteed.</p>
-  </div>
-</dialog>
-
 <dialog id="notice" aria-labelledby="n-title">
   <button id="n-shut" class="text">Close</button>
   <div class="call"><p class="caps">The Chez Fifi Aviary</p><h2 id="n-title">The Grand Reveal</h2><p class="cry">January 3, 2027</p><p>The official answer key will be unveiled at the Chez Fifi party on January 3rd.</p><p>Until then, all bird identities remain strictly confidential. Speculation, conspiracy theories and heated ornithological debates are encouraged.</p><p class="fine">All casting decisions are final, entirely subjective, and scientifically indefensible.</p></div>
@@ -124,6 +104,6 @@
   <span>No birds were consulted in the making of this experience.</span>
 </footer>
 
-<script src="data.js?v=8ab793da"></script><script src="answers.js?v=4d178f48"></script><script src="app.js?v=d6b5fff9"></script>
+<script src="data.js?v=f5c17d8b"></script><script src="answers.js?v=4d178f48"></script><script src="app.js?v=61f28c5d"></script>
 </body>
 </html>

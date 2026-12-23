@@ -3,7 +3,7 @@
   const views = ["start", "welcome", "birds", "staff", "choose", "finish", "leaders"];
   const src = code => `birds/${code.toLowerCase()}.webp`;
   const bird = code => BIRDS.find(b => b.code === code);
-  const fresh = () => ({ at: 0, guesses: {}, history: [], score: null, note: "", called: false, posted: "" });
+  const fresh = () => ({ at: 0, guesses: {}, history: [], score: null, note: "", posted: "" });
   let S = fresh();
   // Google Images, always in a separate tab so the game stays open where it was.
   const photos = b => `https://www.google.com/search?udm=2&q=${encodeURIComponent(b.name.replace("Mike Tyson’s Pigeon", "Mike Tyson pigeon").replace(/^(?!Mike)(.*)$/, "$1 bird"))}`;
@@ -24,8 +24,6 @@
   // makeKey({ Aaron: "K", Alex: "B", ... })
   window.makeKey = k => JSON.stringify(Object.entries(k).map(([n, c]) => scramble(n, c)).sort());
   const grade = () => Math.round(100 * SUSPECTS.filter(s => S.guesses[s] && ANSWERS.includes(scramble(s, S.guesses[s]))).length / SUSPECTS.length);
-  const HINTS = ["The bird’s relative size (say, next to a human) might be a clue. Or not ;)",
-    "Close your eyes and channel the information. You could be a psychic!"];
 
   // Each bird belongs to one person at a time, so a new guess frees the old one.
   function assign(name, code) {
@@ -59,7 +57,7 @@
       });
       $("s-note").textContent = S.note || (done ? "Everyone has a bird." : `${n} of ${SUSPECTS.length} matched.`);
       $("undo").hidden = sent || !S.note || !S.history.length;
-      $("s-go").textContent = sent ? "See my score" : done ? "Submit my results" : "Submit now";
+      $("s-go").textContent = sent ? "See my score" : done ? "Submit my entry" : "Submit now";
       $("s-go").classList.toggle("quiet", !sent && !done); $("s-go").hidden = !n;
     },
     choose() {
@@ -74,7 +72,7 @@
       }
       $("c-img").hidden = !mine; if (mine) $("c-img").src = src(mine);
       $("c-now").textContent = mine ? `${name} is the ${bird(mine).name}` : "";
-      $("c-note").textContent = mine ? S.note || "Tap it again to unselect." : S.note || HINTS[S.at % HINTS.length];
+      $("c-note").textContent = mine ? S.note || "Tap it again to unselect." : S.note || `Tap the bird that is ${name}.`;
       $("c-photos").hidden = !mine;
       if (mine) { $("c-photos").href = photos(bird(mine)); $("c-photos").setAttribute("aria-label", `Google photos of the ${bird(mine).name}, opens in a new tab`); }
       $("remove").hidden = !mine;
@@ -82,7 +80,7 @@
     },
     finish() {
       const n = Object.keys(S.guesses).length, sent = S.score !== null;
-      $("f-title").textContent = sent ? "Congrats!" : "Submit your results";
+      $("f-title").textContent = sent ? "Congrats!" : "Submit your entry";
       $("f-sub").textContent = sent ? "Now you are officially a Chez Fifi Birder. Welcome to the CF Audubon Society."
         : n === SUSPECTS.length ? "All 35 matched. Once you submit, your matches are final."
         : `${n} of ${SUSPECTS.length} matched. Blanks count as wrong, and once you submit, your matches are final.`;
@@ -91,7 +89,7 @@
     },
     leaders() {
       const playing = Object.keys(S.guesses).length;
-      $("l-back").textContent = S.score !== null ? "Back to my score" : playing ? "Back to the game" : "Play the game";
+      $("l-back").textContent = S.score !== null ? "Back to my score" : playing ? "Back to my entry" : "Enter now";
       $("l-back").href = S.score !== null ? "#finish" : playing ? "#staff" : "#start";
       loadBoard();
     }
@@ -118,9 +116,9 @@
         li.append(...cells); if (x === mine) li.className = "me";
         return li;
       }));
-      $("l-sub").textContent = !rows.length ? "No birders on record yet. History awaits."
+      $("l-sub").textContent = !rows.length ? "No entries yet. History awaits."
         : mine ? `${mine.score > S.score ? `Your best is still ${mine.score}%. ` : ""}You are number ${place(mine.score)} of ${rows.length}.`
-        : rows.length > 10 ? `The top 10 of ${rows.length} birders. No prize.` : `${rows.length} certified ${rows.length === 1 ? "birder" : "birders"}. No prize.`;
+        : rows.length > 10 ? `The top 10 of ${rows.length} entrants. No prize.` : `${rows.length} ${rows.length === 1 ? "entrant" : "entrants"} so far. No prize.`;
     } catch { $("l-sub").textContent = "The records couldn’t be reached. Try Refresh."; }
   }
   // The email carries whatever name is in the box.
@@ -183,8 +181,7 @@
   let last = "start";
   function show(moved) {
     const v = current();
-    for (const d of ["look", "hotline", "notice"]) if ($(d).open) $(d).close();
-    document.querySelectorAll("[data-hotline]").forEach(b => b.hidden = S.score !== null);
+    for (const d of ["look", "notice"]) if ($(d).open) $(d).close();
     views.forEach(id => $(id).hidden = id !== v);
     if (v === "start") turnTo(0);
     if (v !== "start") document.body.classList.add("opened"); // the cover only swings open once
@@ -313,26 +310,6 @@
     a.href = $("sheet").src; a.download = sheet.name; document.body.append(a); a.click(); a.remove();
     $("f-msg").textContent = "Saved. You can attach it to your email.";
   };
-  // The Bird Hotline: one clue per game. Nothing is stored, so a new visit gets a new lifeline.
-  let plea = "";
-  function hotline() {
-    $("h-open").hidden = S.called; $("h-spent").hidden = !S.called;
-    $("h-send").textContent = S.called ? "Reopen my message" : "Email the Bird Hotline";
-    $("h-to").textContent = SAM_EMAIL;
-  }
-  document.querySelectorAll("[data-hotline]").forEach(b => b.onclick = () => {
-    if (!S.called) {
-      const who = current() === "choose" ? SUSPECTS[S.at] : "";
-      plea = `To the Bird Hotline: I am experiencing ornithological distress${who ? ` in the matter of ${who}` : ""}. I hereby use my one and only lifeline and request ONE cryptic clue.${who ? "" : " The person in question is: "}`;
-    }
-    $("h-send").href = mailto("The Bird Hotline: ornithological distress", plea);
-    hotline(); $("hotline").showModal();
-  });
-  const spend = () => { S.called = true; setTimeout(hotline, 400); };
-  $("h-send").onclick = spend;
-  $("h-copy").onclick = e => { copy(e.currentTarget, plea); spend(); };
-  $("hang-up").onclick = () => $("hotline").close();
-
   document.querySelectorAll("[data-notice]").forEach(b => b.onclick = () => $("notice").showModal());
   $("n-shut").onclick = () => $("notice").close();
 
