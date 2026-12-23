@@ -136,6 +136,9 @@ input{font:inherit;font-size:24px;color:inherit;text-align:center;min-height:54p
 
 @media(max-width:350px){:root{--foot:calc(64px + var(--b))}.list .tile{gap:3px;padding:2px 15px 2px 2px}.list .tile img,.list .tile em{width:20px}.list .tile b{font-size:14px}.list .x{padding-right:1px}.list .x::before{width:14px;height:14px;font-size:14px}}
 
+/* No room to preview the results picture here; Save picture still makes it full size */
+@media(max-width:759px) and (max-height:780px){.paper{display:none}.done{justify-content:center}}
+
 /* Tablet and up: the page sits inside its cloth boards */
 @media(min-width:760px){
   :root{--foot:64px}body{padding:22px 22px 0}footer{font-size:14.5px;display:block;padding-top:17px}footer b{display:block}

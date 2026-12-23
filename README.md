@@ -18,7 +18,7 @@ People sign, submit and see one percentage, never which matches were right. Afte
 
 ## The Bird Hotline
 
-Each player gets one clue per game. The button opens a prewritten text message. With `HOTLINE_NUMBER` in `data.js` empty, the player picks the recipient; add a number and it is filled in for them, but anyone can then read it in the code. Because nothing is stored, a new visit gets a new lifeline.
+Each player gets one clue per game. The button opens a prewritten email to the address in `data.js` (`SAM_EMAIL`), which also receives results. Because nothing is stored, a new visit gets a new lifeline.
 
 ## The answer key
 

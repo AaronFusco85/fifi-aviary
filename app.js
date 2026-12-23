@@ -87,7 +87,7 @@
         : n === SUSPECTS.length ? "All 35 matched. Once you submit, your matches are final."
         : `${n} of ${SUSPECTS.length} matched. Blanks count as wrong, and once you submit, your matches are final.`;
       $("form").hidden = sent; $("after").hidden = !sent; $("submit").disabled = !signed() || !n;
-      if (sent) { $("score").textContent = `${S.score}% correct`; if (!sheet) makeSheet(); }
+      if (sent) { $("mail").href = mailto(`Aviary results: ${signed()}, ${S.score}%`, report()); $("score").textContent = `${S.score}% correct`; if (!sheet) makeSheet(); }
     }
   };
 
@@ -95,7 +95,7 @@
   let sheet = null, turnNo = 0;
   const signed = () => $("who").value.trim().replace(/\s+/g, " ");
   const picture = code => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src(code); });
-  function ready() { for (const id of ["share", "save"]) $(id).disabled = !sheet; }
+  function ready() { $("save").disabled = !sheet; }
   async function makeSheet() {
     const mine = ++turnNo, name = signed(), guesses = { ...S.guesses };
     sheet = null; ready();
@@ -134,8 +134,6 @@
       const old = $("sheet").src; $("sheet").src = URL.createObjectURL(sheet); $("sheet").hidden = false;
       if (old) URL.revokeObjectURL(old);
       ready();
-      let can = false; try { can = !window.claude && navigator.canShare?.({ files: [sheet] }); } catch {}
-      $("share").hidden = !can; $("save").classList.toggle("quiet", !!can);
     } catch { if (mine === turnNo) $("f-msg").textContent = "The picture couldn’t be made here. Copy as text still works."; }
   }
 
@@ -247,42 +245,41 @@
     S.score = grade(); S.history = []; sheet = null; $("sheet").hidden = true; $("f-msg").textContent = "";
     $("who").blur(); show(true);
   };
-  $("copy").onclick = e => copy(e.currentTarget, `Chez Fifi Aviary, as observed by ${signed()} (${S.score}% correct)\n` + SUSPECTS.map(s => `${s} – ${S.guesses[s] ? `${S.guesses[s]} (${bird(S.guesses[s]).name})` : "?"}`).join("\n"));
-  $("share").onclick = async () => {
-    try { await navigator.share({ files: [sheet], title: sheet.name }); $("f-msg").textContent = "Off it goes."; }
-    catch (e) { if (e.name !== "AbortError") $("f-msg").textContent = "Couldn’t open sharing. Save it and send it yourself."; }
-  };
+  const mailto = (subject, body) => `mailto:${SAM_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
+  const report = () => `Chez Fifi Aviary, as observed by ${signed()} (${S.score}% correct)\n\n` + SUSPECTS.map(s => `${s} – ${S.guesses[s] ? bird(S.guesses[s]).name : "?"}`).join("\n");
+  $("copy").onclick = e => copy(e.currentTarget, report());
+  $("mail").onclick = () => { $("f-msg").textContent = `Press send in your email. No email app? Copy it to ${SAM_EMAIL}`; };
   $("save").onclick = async () => {
-    const hold = "Couldn’t save it. Press and hold the picture to save it instead.";
+    const hold = "Couldn’t save it here. Copy as text still works.";
     if (window.claude?.use) { // the claude.ai preview has its own way to save files
       try {
         const d = await window.claude.use("downloads");
         if (!d) throw 0;
-        await d.save({ filename: sheet.name, data: sheet }); $("f-msg").textContent = "Saved. Now send it to Sam.";
+        await d.save({ filename: sheet.name, data: sheet }); $("f-msg").textContent = "Saved. You can attach it to your email.";
       } catch { $("f-msg").textContent = hold; }
       return;
     }
     const a = document.createElement("a");
     a.href = $("sheet").src; a.download = sheet.name; document.body.append(a); a.click(); a.remove();
-    $("f-msg").textContent = "Saved. Now send it to Sam.";
+    $("f-msg").textContent = "Saved. You can attach it to your email.";
   };
   // The Bird Hotline: one clue per game. Nothing is stored, so a new visit gets a new lifeline.
   let plea = "";
   function hotline() {
     $("h-open").hidden = S.called; $("h-spent").hidden = !S.called;
-    $("h-text").textContent = S.called ? "Reopen my message" : "Text the Bird Hotline";
-    $("h-to").hidden = !!HOTLINE_NUMBER;
+    $("h-send").textContent = S.called ? "Reopen my message" : "Email the Bird Hotline";
+    $("h-to").textContent = SAM_EMAIL;
   }
   document.querySelectorAll("[data-hotline]").forEach(b => b.onclick = () => {
     if (!S.called) {
       const who = current() === "choose" ? SUSPECTS[S.at] : "";
       plea = `To the Bird Hotline: I am experiencing ornithological distress${who ? ` in the matter of ${who}` : ""}. I hereby use my one and only lifeline and request ONE cryptic clue.${who ? "" : " The person in question is: "}`;
     }
-    $("h-text").href = `sms:${HOTLINE_NUMBER}?&body=${encodeURIComponent(plea)}`; // this form works on both iPhone and Android
+    $("h-send").href = mailto("The Bird Hotline: ornithological distress", plea);
     hotline(); $("hotline").showModal();
   });
   const spend = () => { S.called = true; setTimeout(hotline, 400); };
-  $("h-text").onclick = spend;
+  $("h-send").onclick = spend;
   $("h-copy").onclick = e => { copy(e.currentTarget, plea); spend(); };
   $("hang-up").onclick = () => $("hotline").close();
 

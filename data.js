@@ -14,6 +14,6 @@ window.SUSPECTS = ["Aaron", "Alex", "Anna", "Blake", "Brian", "Cam", "Danny", "D
   "MJ", "Mo", "Nico", "Nicole", "Noah", "Rosie", "Sam", "Sandra", "Stanley", "Tira", "Victor", "Will",
   "Zorig", "ZZ"];
 
-// Where the Bird Hotline's texts go, for example "+12125550123". Anyone can read this file, so a number
-// here is public. Leave it empty and the message opens with no recipient, for the player to pick Sam.
-window.HOTLINE_NUMBER = "";
+// Where hotline pleas and results are emailed. Kept in two parts so address-harvesting bots are less
+// likely to pick it up, but anyone who plays can see it.
+window.SAM_EMAIL = ["ipomoea.azul", "gmail.com"].join("@");
