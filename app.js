@@ -107,16 +107,19 @@
     const list = $("ranks");
     $("l-sub").textContent = list.children.length ? "" : "Consulting the records…";
     try {
-      const rows = (await api(`?t=${Date.now()}`)).rows.sort((a, b) => b.score - a.score), place = s => rows.findIndex(x => x.score === s) + 1; // ties share a place
-      list.replaceChildren(...rows.map(x => {
+      // The sheet keeps every score. Here each name counts once, at its best, and only the top ten show.
+      const best = new Map(), same = s => s.trim().toLowerCase();
+      for (const x of (await api(`?t=${Date.now()}`)).rows) if (!(best.get(same(x.name))?.score >= x.score)) best.set(same(x.name), x);
+      const rows = [...best.values()].sort((a, b) => b.score - a.score), place = s => rows.findIndex(x => x.score === s) + 1; // ties share a place
+      const mine = S.posted && best.get(same(S.posted));
+      list.replaceChildren(...rows.slice(0, 10).map(x => {
         const li = document.createElement("li"), cells = [place(x.score), x.name, `${x.score}%`].map(t => Object.assign(document.createElement("span"), { textContent: t }));
-        li.append(...cells); if (S.posted && x.name === S.posted) li.className = "me";
+        li.append(...cells); if (x === mine) li.className = "me";
         return li;
       }));
-      list.style.setProperty("--rows", Math.max(12, Math.ceil(rows.length / 2))); list.classList.toggle("two", rows.length > 12);
-      const mine = rows.find(x => x.name === S.posted);
-      $("l-sub").textContent = !rows.length ? "No birders on record yet. History awaits." : mine ? `You are number ${place(mine.score)} of ${rows.length}.` : `${rows.length} certified ${rows.length === 1 ? "birder" : "birders"}. No prize.`;
-      list.querySelector(".me")?.scrollIntoView({ block: "nearest" });
+      $("l-sub").textContent = !rows.length ? "No birders on record yet. History awaits."
+        : mine ? `${mine.score > S.score ? `Your best is still ${mine.score}%. ` : ""}You are number ${place(mine.score)} of ${rows.length}.`
+        : rows.length > 10 ? `The top 10 of ${rows.length} birders. No prize.` : `${rows.length} certified ${rows.length === 1 ? "birder" : "birders"}. No prize.`;
     } catch { $("l-sub").textContent = "The records couldn’t be reached. Try Refresh."; }
   }
   // The email carries whatever name is in the box.
@@ -281,7 +284,6 @@
     b.disabled = true; $("p-msg").textContent = "Posting…"; $("who").blur();
     try {
       const r = await api("", { method: "POST", body: JSON.stringify({ name, score: S.score }) });
-      if (r.error === "taken") { $("p-msg").textContent = "That name is already on the board. Add an initial?"; b.disabled = false; return; }
       if (!r.ok) throw r.error;
       S.posted = r.name; $("p-msg").textContent = "Posted."; location.hash = "leaders";
     } catch { $("p-msg").textContent = "That didn’t post. Check your connection and try again."; b.disabled = false; }

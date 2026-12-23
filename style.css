@@ -139,11 +139,10 @@ input{font:inherit;font-size:24px;color:inherit;text-align:center;min-height:54p
 /* The leaderboard */
 #post{width:100%}#post label{display:block;margin:0 0 5px}#post input{flex:1.35 1 0;width:auto;font-size:21px;min-height:50px;padding:4px 8px}#p-msg:empty{display:none}
 .links{display:flex;justify-content:center;gap:4px 14px;flex-wrap:wrap}
-#ranks{flex:1 1 0;min-height:0;overflow-y:auto;list-style:none;margin:0 auto;padding:0;width:100%;max-width:520px;align-content:start;display:grid;grid-auto-rows:minmax(32px,auto)}
-#ranks li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;align-items:center;gap:6px;padding:0 6px;border-bottom:1px solid var(--line);font-size:20px;line-height:1.1}
+#ranks{flex:1 1 0;min-height:0;overflow-y:auto;list-style:none;margin:0 auto;padding:0;width:100%;max-width:520px;align-content:start;display:grid;grid-template-rows:repeat(10,minmax(26px,56px))}
+#ranks li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;align-items:center;gap:6px;padding:0 6px;border-bottom:1px solid var(--line);font-size:clamp(20px,3.2svh,25px);line-height:1.1}
 #ranks span:first-child{color:var(--soft);font-style:italic}#ranks span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ranks .me{background:var(--cloth);color:#fbf2dc}#ranks .me span{color:inherit}
-#ranks.two{max-width:860px;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(21px,36px));column-gap:18px}#ranks.two li{font-size:clamp(15.5px,4.2vw,20px);grid-template-columns:1.5em minmax(0,1fr) auto;padding:0 3px}
 
 /* No room to preview the results picture here; Save picture still makes it full size */
 @media(max-width:759px) and (max-height:780px){.paper{display:none}.done{justify-content:center}}

@@ -22,7 +22,7 @@ Each player gets one clue per game. The button opens a prewritten email to the a
 
 ## The leaderboard
 
-After submitting, people can post their name and percentage to a Google Sheet, and the site reads the leaderboard back from it. Each name can post once. To remove someone, delete their row. `leaderboard-script.txt` goes in the sheet under Extensions > Apps Script, deployed as a web app; its address goes in `BOARD` in `data.js`. Scores are worked out in the browser, so a determined cheat could post a fake one.
+After submitting, people can post their name and percentage to a Google Sheet, and the site reads the leaderboard back from it. The sheet keeps every score; the site shows the top 10, with each name once at its highest. To remove someone, delete their rows. `leaderboard-script.txt` goes in the sheet under Extensions > Apps Script, deployed as a web app; its address goes in `BOARD` in `data.js`. Scores are worked out in the browser, so a determined cheat could post a fake one.
 
 ## The answer key
 
