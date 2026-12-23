@@ -30,6 +30,7 @@ After submitting, people can post their name and percentage to a Google Sheet, a
 
 ## Files
 
+- `stamp.py`: run it before committing changes, so browsers don't mix old and new files
 - `data.js`: birds and names
 - `answers.js`: the scrambled answer key
 - `app.js`, `style.css`, `index.html`: the game
