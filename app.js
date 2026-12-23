@@ -3,8 +3,10 @@
   const views = ["start", "welcome", "birds", "staff", "choose", "finish"];
   const src = code => `birds/${code.toLowerCase()}.webp`;
   const bird = code => BIRDS.find(b => b.code === code);
-  const fresh = () => ({ at: 0, guesses: {}, history: [], score: null, note: "" });
+  const fresh = () => ({ at: 0, guesses: {}, history: [], score: null, note: "", called: false });
   let S = fresh();
+  // Google Images, always in a separate tab so the game stays open where it was.
+  const photos = b => `https://www.google.com/search?udm=2&q=${encodeURIComponent(b.name.replace("Mike Tyson’s Pigeon", "Mike Tyson pigeon").replace(/^(?!Mike)(.*)$/, "$1 bird"))}`;
 
   const holder = code => SUSPECTS.find(n => S.guesses[n] === code);
 // The key is stored as scrambled codes, so reading the source doesn't show who is which bird.
@@ -73,6 +75,8 @@
       $("c-img").hidden = !mine; if (mine) $("c-img").src = src(mine);
       $("c-now").textContent = mine ? `${name} is the ${bird(mine).name}` : "";
       $("c-note").textContent = mine ? S.note || "Tap it again to unselect." : S.note || HINTS[S.at % HINTS.length];
+      $("c-photos").hidden = !mine;
+      if (mine) { $("c-photos").href = photos(bird(mine)); $("c-photos").setAttribute("aria-label", `Google photos of the ${bird(mine).name}, opens in a new tab`); }
       $("remove").hidden = !mine;
       $("onward").textContent = mine ? "Done" : "Back to the staff"; $("onward").classList.toggle("quiet", !mine);
     },
@@ -142,7 +146,8 @@
   let last = "start";
   function show(moved) {
     const v = current();
-    if ($("look").open) $("look").close();
+    for (const d of ["look", "hotline"]) if ($(d).open) $(d).close();
+    document.querySelectorAll("[data-hotline]").forEach(b => b.hidden = S.score !== null);
     views.forEach(id => $(id).hidden = id !== v);
     if (v === "start") turnTo(0);
     if (v !== "start") document.body.classList.add("opened"); // the cover only swings open once
@@ -194,7 +199,7 @@
     at = BIRDS.findIndex(b => b.code === code);
     $("look").showModal(); turn(at); label(); track.focus({ preventScroll: true });
   }
-  track.innerHTML = BIRDS.map(b => `<div class="big"><img src="${src(b.code)}" alt="" loading="lazy"><div><p>Plate ${b.code}</p><h2>${b.name}</h2><a class="text" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(b.name.replace("Mike Tyson’s", "Mike Tyson") + " bird video")}">Google it and see how this bird slays irl</a></div></div>`).join("");
+  track.innerHTML = BIRDS.map(b => `<div class="big"><img src="${src(b.code)}" alt="" loading="lazy"><div><p>Plate ${b.code}</p><h2>${b.name}</h2><a class="btn quiet" target="_blank" rel="noopener" href="${photos(b)}">See how this bird slays irl</a></div></div>`).join("");
   track.onscroll = () => {
     const i = Math.max(0, Math.min(BIRDS.length - 1, Math.round(track.scrollLeft / (track.clientWidth || 1))));
     if (i !== at) { at = i; label(); }
@@ -261,6 +266,26 @@
     a.href = $("sheet").src; a.download = sheet.name; document.body.append(a); a.click(); a.remove();
     $("f-msg").textContent = "Saved. Now send it to Sam.";
   };
+  // The Bird Hotline: one clue per game. Nothing is stored, so a new visit gets a new lifeline.
+  let plea = "";
+  function hotline() {
+    $("h-open").hidden = S.called; $("h-spent").hidden = !S.called;
+    $("h-text").textContent = S.called ? "Reopen my message" : "Text the Bird Hotline";
+    $("h-to").hidden = !!HOTLINE_NUMBER;
+  }
+  document.querySelectorAll("[data-hotline]").forEach(b => b.onclick = () => {
+    if (!S.called) {
+      const who = current() === "choose" ? SUSPECTS[S.at] : "";
+      plea = `To the Bird Hotline: I am experiencing ornithological distress${who ? ` in the matter of ${who}` : ""}. I hereby use my one and only lifeline and request ONE cryptic clue.${who ? "" : " The person in question is: "}`;
+    }
+    $("h-text").href = `sms:${HOTLINE_NUMBER}?&body=${encodeURIComponent(plea)}`; // this form works on both iPhone and Android
+    hotline(); $("hotline").showModal();
+  });
+  const spend = () => { S.called = true; setTimeout(hotline, 400); };
+  $("h-text").onclick = spend;
+  $("h-copy").onclick = e => { copy(e.currentTarget, plea); spend(); };
+  $("hang-up").onclick = () => $("hotline").close();
+
   let sure;
   $("again").onclick = $("replay").onclick = e => {
     const b = e.currentTarget;

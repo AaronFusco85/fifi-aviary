@@ -1,18 +1,18 @@
 /* An old natural history book: vanilla paper, brown-black ink, green cloth boards. Same in light and dark.
    Every page is exactly one screen tall. Only a very short screen makes a board scroll inside itself. */
 :root{color-scheme:light;--paper:#f5e8cb;--shade:#e6d2a6;--ink:#2f2117;--soft:#6a5238;--cloth:#2f4a3b;--gilt:#dfbf73;--line:#2f211740;
-  --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:max(14px,env(safe-area-inset-left,0px));--r:max(14px,env(safe-area-inset-right,0px));--h:100svh}
+  --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:max(14px,env(safe-area-inset-left,0px));--r:max(14px,env(safe-area-inset-right,0px));--h:100svh;--foot:calc(76px + var(--b))}
 @supports(height:100dvh){:root{--h:100dvh}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:var(--paper);-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);font:18px/1.4 "IM Fell DW Pica","Iowan Old Style",Palatino,Georgia,serif;overflow:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-weight:400;line-height:1.08;margin:0;text-wrap:balance}h1:focus{outline:0}
 h1{font-size:clamp(25px,7vw,40px)}h2{font-size:clamp(21px,3vw,34px)}p{margin:0;text-wrap:pretty}
 img{display:block;mix-blend-mode:multiply;max-width:100%}
 :focus-visible{outline:2px solid var(--cloth);outline-offset:2px}
 
-.leaf{position:relative;height:var(--h);overflow:hidden;display:flex;flex-direction:column;padding:calc(12px + var(--t)) var(--r) calc(12px + var(--b)) var(--l);
+.leaf{position:relative;height:calc(var(--h) - var(--foot));overflow:hidden;display:flex;flex-direction:column;padding:calc(12px + var(--t)) var(--r) 12px var(--l);
   background:radial-gradient(circle at 12% 18%,#c99a5522 0,#0000 90px),radial-gradient(circle at 88% 64%,#c99a551f 0,#0000 130px),linear-gradient(90deg,#b98d4b2e,#0000 22px calc(100% - 22px),#b98d4b2e),var(--paper)}
 header{flex:none;text-align:center;padding-bottom:9px}header p{color:var(--soft);font-style:italic;font-size:17px;line-height:1.25;margin-top:3px}
 .top{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center}.top h1{font-size:clamp(22px,6.2vw,40px)}.top>:first-child{justify-self:start}.top>:last-child{justify-self:end}.top .text{font-size:16px;padding:0;line-height:1.1}
@@ -53,7 +53,7 @@ body:not(.opened) figcaption{animation:say .9s steps(26) 2.5s both}
 .book{padding:0}#sheets{position:absolute;inset:0;perspective:1800px;perspective-origin:50% 50%}
 .sheet{position:absolute;inset:0;z-index:var(--up);transform-origin:0 50%;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.3,1),z-index 0s .4s,visibility 0s}
 .sheet.turned{z-index:var(--down);transform:rotateY(-180deg)}
-.side{position:absolute;inset:0;display:flex;flex-direction:column;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(90deg,#9c6f3455,#c99a5522 16px,#0000 44px calc(100% - 20px),#b98d4b2e),var(--paper);padding:calc(16px + var(--t)) calc(8px + var(--r)) calc(14px + var(--b)) calc(8px + var(--l));text-align:center}
+.side{position:absolute;inset:0;display:flex;flex-direction:column;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(90deg,#9c6f3455,#c99a5522 16px,#0000 44px calc(100% - 20px),#b98d4b2e),var(--paper);padding:calc(16px + var(--t)) calc(8px + var(--r)) 14px calc(8px + var(--l));text-align:center}
 .side img{mix-blend-mode:normal}.back{transform:rotateY(180deg)}.back,.endpaper{visibility:hidden}
 .pic{flex:1 1 0;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:8px 0}.pic img{max-height:min(100%,340px);width:100%;height:100%;object-fit:contain}
 .words{flex:none;font-size:clamp(18px,min(3.1svh,5.6vw),24px);line-height:1.36;display:grid;gap:.6em;max-width:27em;margin:0 auto;text-align:left}
@@ -91,12 +91,24 @@ body:not(.opened) figcaption{animation:say .9s steps(26) 2.5s both}
 
 /* Closer look */
 dialog{width:100%;max-width:none;height:var(--h);max-height:none;margin:0;border:0;padding:var(--t) 0 calc(10px + var(--b));background:var(--paper);color:var(--ink);overflow:hidden}
-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}dialog::backdrop{background:#1b2a21cc}
+#look[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}dialog::backdrop{background:#1b2a21cc}
 #shut{justify-self:end;margin:4px 12px 0}
 #track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}#track::-webkit-scrollbar{display:none}#track:focus{outline:0}
 .big{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:0 20px 8px;text-align:center}
 .big img{width:100%;height:100%;object-fit:contain;max-width:520px;margin:auto}.big p{color:var(--soft);font-style:italic;margin-top:8px}.big h2{font-size:clamp(30px,8vw,42px)}
 .turn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:0 12px}#place{text-align:center;font-style:italic;color:var(--soft)}
+
+/* The Bird Hotline */
+#hotline[open]{display:flex;flex-direction:column}#hang-up{align-self:flex-end;margin:4px 12px 0}
+.call{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:center;justify-items:center;gap:12px;padding:0 24px 16px;text-align:center;line-height:1.32}
+.call>img{height:min(24svh,190px);mix-blend-mode:normal}.call h2{font-family:"IM Fell DW Pica SC","IM Fell DW Pica",Georgia,serif;font-size:clamp(33px,9.5vw,46px)}
+.call p{max-width:24em}.call .cry{font-style:italic;font-size:23px;margin-bottom:8px}.call .btn{width:min(340px,100%)}
+#h-to,.fine{font-style:italic;color:var(--soft)}.fine{border-top:3px double var(--ink);padding-top:12px}
+
+/* Credits, on the cloth below every page */
+html{background:var(--cloth)}
+footer{height:var(--foot);display:flex;flex-direction:column;justify-content:center;padding:0 10px var(--b);background:var(--cloth);color:#efe0ba;text-align:center;font-size:clamp(11.5px,3.4vw,13.5px);line-height:1.22}
+footer b{font:400 1.12em/1.25 "IM Fell DW Pica","Iowan Old Style",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gilt)}
 
 /* Submitting */
 .sign{flex:none;display:grid;gap:9px;width:min(380px,100%);margin-inline:auto;text-align:center;justify-items:center;align-content:start}.sign>.btn,input{width:100%}
@@ -111,12 +123,19 @@ input{font:inherit;font-size:24px;color:inherit;text-align:center;min-height:54p
   #start .front,#start .title{display:contents}#start>:not(.cover),#start .front>*,#start .title>*{align-self:center;text-align:center}
   #start h1{order:1;padding-top:14px}#start .sub{order:2;margin-top:8px}#start .perch{order:3;align-self:stretch;margin:10px 0 0}#start figcaption{order:4}#start .btn{order:5;margin:0 0 6px}
 }
-@media(max-height:600px) and (max-width:759px){.words{font-size:17px;line-height:1.3}.foot{padding-top:10px}}
+@media(max-height:600px) and (max-width:759px){.words{font-size:17px;line-height:1.3}.foot{padding-top:8px}.turn-back{min-height:36px}}
+/* Short phones: tighten everything rather than scroll */
+@media(max-height:620px) and (max-width:759px){
+  :root{--foot:calc(50px + var(--b))}footer{display:block;padding-top:4px;font-size:11.5px;line-height:1.2}footer b{font-size:1em}
+  #s-sub{display:none}.leaf{padding-top:calc(6px + var(--t));padding-bottom:8px}.bar{padding-top:6px;gap:4px}.btn{min-height:44px}.now{height:55px}.now img{height:50px}.now b{font-size:17px}.now span{font-size:15px;line-height:1.1;display:block}.call{gap:6px;padding-bottom:10px;font-size:16.5px;line-height:1.25}.call>img{height:15svh}.call h2{font-size:31px}.call .cry{font-size:20px;margin-bottom:4px}.fine{padding-top:7px}.list{grid-template-rows:repeat(12,minmax(26px,1fr))}.board:not(.list){grid-auto-rows:minmax(42px,1fr)}
+}
+
+@media(max-width:350px){:root{--foot:calc(64px + var(--b))}}
 
 /* Tablet and up: the page sits inside its cloth boards */
 @media(min-width:760px){
-  html{background:var(--cloth)}body{padding:22px}
-  .leaf{height:calc(var(--h) - 48px);max-width:1280px;margin:auto;padding:24px 44px 26px;box-shadow:0 0 0 1px #0003,3px 3px 0 #dcc794,6px 6px 0 #f5e8cb,9px 9px 0 #cdb580,0 14px 40px #0007}
+  :root{--foot:64px}body{padding:22px 22px 0}footer{font-size:14.5px;display:block;padding-top:17px}footer b{display:block}
+  .leaf{height:calc(var(--h) - 22px - var(--foot));max-width:1280px;margin:auto;padding:24px 44px 26px;box-shadow:0 0 0 1px #0003,3px 3px 0 #dcc794,6px 6px 0 #f5e8cb,9px 9px 0 #cdb580,0 14px 40px #0007}
   .spread{display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,8vw,116px);align-items:center}
   .spread::before{content:"";position:absolute;inset:0 calc(50% - 60px);background:linear-gradient(90deg,#0000,#8a642c3d 48%,#5a3d1866 50%,#8a642c30 52%,#0000);pointer-events:none}
   .front{height:min(100%,620px)}.front figcaption{font-size:clamp(26px,3vw,36px)}.title{border:0;padding:0;gap:16px}.title h1,.cover b{font-size:clamp(40px,6vw,74px)}
@@ -125,11 +144,13 @@ input{font:inherit;font-size:24px;color:inherit;text-align:center;min-height:54p
   .endpaper,.back{align-items:center;justify-content:center;background:linear-gradient(270deg,#9c6f3455,#c99a5522 16px,#0000 44px calc(100% - 20px),#b98d4b2e),var(--paper)}
   .endpaper img,.back img{width:100%;height:min(76%,470px);object-fit:contain}.pic{display:none}.words{flex:1 1 auto;align-content:center;font-size:clamp(19px,2.9svh,25px)}
   .top{grid-template-columns:110px minmax(0,1fr) 110px}.top .text{font-size:18px}
-  .bar{grid-template-columns:1fr auto;align-items:center;justify-items:start;text-align:left;padding-top:14px}.bar>.btn{grid-column:1/-1;justify-self:center;width:340px}#staff .bar p{grid-column:1/-1;justify-self:center}.bar .pair{width:auto}.pair .btn{flex:none;padding:4px 26px}
+  .bar{grid-template-columns:1fr auto;align-items:center;justify-items:start;text-align:left;padding-top:14px}.bar>.btn{grid-column:1/-1;justify-self:center;width:340px}#staff .bar p{grid-column:1/-1;justify-self:center}.bar .pair{width:auto}.pair .btn{flex:none;padding:4px 26px}#staff .pair{grid-column:1/-1;justify-self:center}#hotline{height:min(690px,92svh)}
   .now{justify-content:flex-start}.now img[hidden]+p{text-align:left}
   .done{flex-direction:row;gap:48px}.done .sign{width:320px;align-content:center}.sign .pair .btn{flex:1;padding:4px 8px}
   dialog{width:min(660px,92vw);height:min(780px,92svh);margin:auto;padding:0 0 14px;box-shadow:0 0 0 6px var(--paper),0 0 0 7px var(--ink)}
 }
+/* Credits need a third line here */
+@media(min-width:760px) and (max-width:1080px){:root{--foot:80px}}
 /* Wide enough for names under every bird, seven across */
 @media(min-width:900px){.list.board{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(7,minmax(48px,1fr))}.list .tile{display:grid;grid-template-columns:62px minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:12px;padding:4px 34px 4px 10px}.list .tile img,.list .tile em{grid-row:1/-1;width:62px;height:calc(100% - 2px);min-height:0}.list .tile b{grid-row:2;font-size:22px}.list .tile .nm{grid-row:3;line-height:1.05}.list .tile:not(.has *) b{grid-row:1/-1}.board{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(64px,1fr)}.tile .nm{display:block}.tile b{font-size:19px}.tile .nm:empty{display:none}.choose .tag{bottom:26px}#choose .tag{bottom:26px;font-size:18px}.x{width:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

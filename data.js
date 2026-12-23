@@ -13,3 +13,7 @@ window.SUSPECTS = ["Aaron", "Alex", "Anna", "Blake", "Brian", "Cam", "Danny", "D
   "Erikka", "Gabby", "Gracie", "Ivan", "Jesse", "Julien", "Kabir", "Lee", "Mary", "Michael", "Minerva",
   "MJ", "Mo", "Nico", "Nicole", "Noah", "Rosie", "Sam", "Sandra", "Stanley", "Tira", "Victor", "Will",
   "Zorig", "ZZ"];
+
+// Where the Bird Hotline's texts go, for example "+12125550123". Anyone can read this file, so a number
+// here is public. Leave it empty and the message opens with no recipient, for the player to pick Sam.
+window.HOTLINE_NUMBER = "";
