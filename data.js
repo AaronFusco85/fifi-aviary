@@ -20,4 +20,4 @@ window.SAM_EMAIL = ["ipomoea.azul", "gmail.com"].join("@");
 
 // The leaderboard: the web address of the Google Sheet's script (see leaderboard-script.txt).
 // Leave it empty to turn the leaderboard off.
-window.BOARD = { url: "" };
+window.BOARD = { url: "https://script.google.com/macros/s/AKfycbzppBt2bhyrDW614pAtloLh3yL_mEzn2RVcyaIUcSrH7Ky2qg7UZ3taebgIsV7mRwcV/exec" };
