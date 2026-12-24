@@ -3,7 +3,7 @@
   const views = ["start", "welcome", "birds", "staff", "choose", "finish", "leaders"];
   const src = code => `birds/${code.toLowerCase()}.webp`;
   const bird = code => BIRDS.find(b => b.code === code);
-  const fresh = () => ({ at: 0, guesses: {}, history: [], score: null, note: "", posted: "" });
+  const fresh = () => ({ at: 0, guesses: {}, history: [], score: null, note: "", posted: "", peek: "" });
   let S = fresh();
   // Google Images, always in a separate tab so the game stays open where it was.
   const photos = b => `https://www.google.com/search?udm=2&q=${encodeURIComponent(b.name.replace("Mike Tyson’s Pigeon", "Mike Tyson pigeon").replace(/^(?!Mike)(.*)$/, "$1 bird"))}`;
@@ -42,7 +42,13 @@
   const draw = {
     start() {},
     welcome() { turnTo(page); },
-    birds() {},
+    birds() {
+      for (const t of $("bird-board").children) {
+        const who = holder(t.dataset.code);
+        t.querySelector(".tag").textContent = who || "";
+        t.setAttribute("aria-label", bird(t.dataset.code).name + (who ? `, matched with ${who}` : ""));
+      }
+    },
     staff() {
       const n = Object.keys(S.guesses).length, sent = S.score !== null, done = n === SUSPECTS.length;
       $("s-sub").textContent = sent ? "Submitted. Your matches are final." : n ? "Tap a name to change it, or × to unmatch." : "Pick anyone, in any order.";
@@ -58,25 +64,27 @@
       $("s-note").textContent = S.note || (done ? "Everyone has a bird." : `${n} of ${SUSPECTS.length} matched.`);
       $("undo").hidden = sent || !S.note || !S.history.length;
       $("s-go").textContent = sent ? "See my score" : done ? "Submit my entry" : "Submit now";
+      $("fill").hidden = sent || done; $("fill").textContent = n ? "Autofill the rest" : "Autofill all";
       $("s-go").classList.toggle("quiet", !sent && !done); $("s-go").hidden = !n;
     },
     choose() {
-      const name = SUSPECTS[S.at], mine = S.guesses[name];
+      const name = SUSPECTS[S.at], mine = S.guesses[name], owner = S.peek && holder(S.peek);
       $("c-title").textContent = `Which bird is ${name}?`;
       for (const t of $("choose-board").children) {
         const who = holder(t.dataset.code), on = t.dataset.code === mine;
-        t.classList.toggle("on", on); t.classList.toggle("used", !!who && !on);
+        t.classList.toggle("on", on); t.classList.toggle("used", !!who && !on); t.classList.toggle("peek", t.dataset.code === S.peek);
         t.setAttribute("aria-pressed", on);
         t.setAttribute("aria-label", bird(t.dataset.code).name + (who && !on ? `, taken by ${who}` : ""));
         t.querySelector(".tag").textContent = who && !on ? who : "";
       }
-      $("c-img").hidden = !mine; if (mine) $("c-img").src = src(mine);
-      $("c-now").textContent = mine ? `${name} is the ${bird(mine).name}` : "";
-      $("c-note").textContent = mine ? S.note || "Tap it again to unselect." : S.note || `Tap the bird that is ${name}.`;
-      $("c-photos").hidden = !mine;
-      if (mine) { $("c-photos").href = photos(bird(mine)); $("c-photos").setAttribute("aria-label", `Google photos of the ${bird(mine).name}, opens in a new tab`); }
-      $("remove").hidden = !mine;
-      $("onward").textContent = mine ? "Done" : "Back to the staff"; $("onward").classList.toggle("quiet", !mine);
+      const shown = owner ? S.peek : mine; // a bird someone else already has is shown first, before anything changes
+      $("c-img").hidden = !shown; if (shown) $("c-img").src = src(shown);
+      $("c-now").textContent = owner ? `You already chose ${owner}` : mine ? `${name} is the ${bird(mine).name}` : "";
+      $("c-note").textContent = owner ? `for the ${bird(S.peek).name}` : mine ? S.note || "Tap it again to unselect." : S.note || `Tap the bird that is ${name}.`;
+      $("c-photos").hidden = !shown || !!owner;
+      if (shown) { $("c-photos").href = photos(bird(shown)); $("c-photos").setAttribute("aria-label", `Google photos of the ${bird(shown).name}, opens in a new tab`); }
+      $("remove").hidden = !shown; $("remove").textContent = owner ? `Keep ${owner}` : "Remove";
+      $("onward").textContent = owner ? `Switch to ${name}` : mine ? "Done" : "Back to the staff"; $("onward").classList.toggle("quiet", !shown);
     },
     finish() {
       const n = Object.keys(S.guesses).length, sent = S.score !== null;
@@ -225,7 +233,8 @@
   let at = 0;
   const calm = matchMedia("(prefers-reduced-motion:reduce)");
   function label() {
-    $("place").textContent = `${at + 1} of ${BIRDS.length}`;
+    const who = holder(BIRDS[at].code);
+    $("place").textContent = who ? `You matched this one with ${who}` : `${at + 1} of ${BIRDS.length}`;
     $("prev").disabled = !at; $("next").disabled = at === BIRDS.length - 1;
   }
   const turn = (i, smooth) => track.scrollTo({ left: i * track.clientWidth, behavior: smooth && !calm.matches ? "smooth" : "instant" });
@@ -254,7 +263,7 @@
   }
 
   $("bird-board").onclick = e => { const b = e.target.closest(".tile"); if (b) look(b.dataset.code); };
-  const open = i => { S.at = i; S.note = ""; $("choose-board").scrollTop = 0; location.hash = "choose"; };
+  const open = i => { S.at = i; S.note = S.peek = ""; $("choose-board").scrollTop = 0; location.hash = "choose"; };
   function unmatch(name) {
     const was = bird(S.guesses[name]).name;
     assign(name, ""); S.note = `${name} is no longer the ${was}.`; show();
@@ -267,11 +276,26 @@
   $("choose-board").onclick = e => {
     const t = e.target.closest(".tile"); if (!t) return;
     const name = SUSPECTS[S.at], code = t.dataset.code, from = holder(code);
-    if (from === name) return unmatch(name);
-    assign(name, code); S.note = from ? `${from} needs a new bird now.` : ""; show();
+    if (from === name) { S.peek = ""; return unmatch(name); }
+    S.note = "";
+    if (from) S.peek = code; // taken: say by whom, and let them decide
+    else { S.peek = ""; assign(name, code); }
+    show();
   };
-  $("remove").onclick = () => unmatch(SUSPECTS[S.at]);
-  $("onward").onclick = () => { S.note = ""; location.hash = "staff"; };
+  $("remove").onclick = () => { if (S.peek) { S.peek = S.note = ""; show(); } else unmatch(SUSPECTS[S.at]); };
+  $("onward").onclick = () => {
+    if (S.peek) {
+      const from = holder(S.peek);
+      assign(SUSPECTS[S.at], S.peek); S.peek = ""; S.note = `${from} needs a new bird now.`; show();
+    } else { S.note = ""; location.hash = "staff"; }
+  };
+  $("fill").onclick = () => {
+    const people = SUSPECTS.filter(s => !S.guesses[s]), spare = BIRDS.map(b => b.code).filter(c => !holder(c));
+    for (let i = spare.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [spare[i], spare[j]] = [spare[j], spare[i]]; }
+    S.history = [...S.history, { guesses: { ...S.guesses }, at: S.at }].slice(-50);
+    people.forEach((s, i) => { S.guesses[s] = spare[i]; });
+    S.note = `Filled ${people.length} at random.`; show();
+  };
   $("s-go").onclick = () => { location.hash = "finish"; };
   $("undo").onclick = () => { const h = S.history.pop(); if (h) { S.guesses = h.guesses; S.note = "Undone."; show(); } };
   let typing;
