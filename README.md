@@ -16,6 +16,10 @@ On a free GitHub plan, Pages needs a public repository, so the names in `data.js
 
 People sign, submit and see one percentage, never which matches were right. After that their matches are locked, and they can save or send a one-page picture of them. The site itself doesn't send or store anything.
 
+## Spanish
+
+Every page has an English/Español switch. The Spanish is in `es.js`, matched to the exact English wording, so if you change English text in `index.html` or `app.js`, update it there too. Adding `?lang=es` to the site address opens it in Spanish.
+
 ## The leaderboard
 
 After submitting, people can post their name and percentage to a Google Sheet, and the site reads the leaderboard back from it. The site shows the top 10, with each name once at its highest score. To fix or remove someone, edit or delete their row in the sheet. Adding `#leaders` to the site address opens the leaderboard directly. `leaderboard-script.txt` goes in the sheet under Extensions > Apps Script, deployed as a web app; its address goes in `BOARD` in `data.js`. Scores are worked out in the browser, so a determined cheat could post a fake one.

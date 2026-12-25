@@ -5,6 +5,14 @@
   const bird = code => BIRDS.find(b => b.code === code);
   const fresh = () => ({ at: 0, guesses: {}, history: [], score: null, note: "", posted: "", peek: "" });
   let S = fresh();
+
+  // Language. Starts in Spanish for a phone set to Spanish or a link ending in ?lang=es. Like everything else, it isn't stored.
+  const asked = new URLSearchParams(location.search).get("lang") || navigator.language || "";
+  let lang = asked.toLowerCase().startsWith("es") ? "es" : "en";
+  const t = (en, v = {}, l = lang) => ((l === "es" && ES[en]) || en).replace(/\{(\w+)\}/g, (_, k) => v[k]);
+  const the = (code, l = lang) => l === "es" ? ES_BIRDS[bird(code).name] : `the ${bird(code).name}`;
+  const named = (code, l = lang) => l === "es" ? ES_BIRDS[bird(code).name].replace(/^(el|la) /, "") : bird(code).name;
+  const note = () => S.note ? S.note() : ""; // kept as a function so it follows a language switch
   // Google Images, always in a separate tab so the game stays open where it was.
   const photos = b => `https://www.google.com/search?udm=2&q=${encodeURIComponent(b.name.replace("Mike Tyson’s Pigeon", "Mike Tyson pigeon").replace(/^(?!Mike)(.*)$/, "$1 bird"))}`;
 
@@ -43,61 +51,61 @@
     start() {},
     welcome() { turnTo(page); },
     birds() {
-      for (const t of $("bird-board").children) {
-        const who = holder(t.dataset.code);
-        t.querySelector(".tag").textContent = who || "";
-        t.setAttribute("aria-label", bird(t.dataset.code).name + (who ? `, matched with ${who}` : ""));
+      for (const tile of $("bird-board").children) {
+        const code = tile.dataset.code, who = holder(code);
+        tile.querySelector(".tag").textContent = who || "";
+        tile.setAttribute("aria-label", who ? t("{bird}, matched with {who}", { bird: named(code), who }) : named(code));
       }
     },
     staff() {
       const n = Object.keys(S.guesses).length, sent = S.score !== null, done = n === SUSPECTS.length;
-      $("s-sub").textContent = sent ? "Submitted. Your matches are final." : n ? "Tap a name to change it, or × to unmatch." : "Pick anyone, in any order.";
+      $("s-sub").textContent = t(sent ? "Submitted. Your matches are final." : n ? "Tap a name to change it, or × to unmatch." : "Pick anyone, in any order.");
       SUSPECTS.forEach((s, i) => {
         const cell = $("staff-board").children[i], [tile, x] = cell.children, g = S.guesses[s], img = tile.querySelector("img");
         cell.classList.toggle("has", !!g);
-        tile.disabled = sent; tile.setAttribute("aria-label", g ? `${s}, ${bird(g).name}. Change` : `${s}. Choose a bird`);
+        tile.disabled = sent; tile.setAttribute("aria-label", g ? t("{who}, {bird}. Change", { who: s, bird: named(g) }) : t("{who}. Choose a bird", { who: s }));
         tile.querySelector("em").hidden = !!g; img.hidden = !g;
         if (g && img.dataset.code !== g) { img.src = src(g); img.dataset.code = g; }
-        tile.querySelector(".nm").textContent = g ? bird(g).name : "";
-        x.hidden = !g || sent; x.setAttribute("aria-label", g ? `Unmatch ${s} and the ${bird(g).name}` : "");
+        tile.querySelector(".nm").textContent = g ? named(g) : "";
+        x.hidden = !g || sent; x.setAttribute("aria-label", g ? t("Unmatch {who} and {bird}", { who: s, bird: the(g) }) : "");
       });
-      $("s-note").textContent = S.note || (done ? "Everyone has a bird." : `${n} of ${SUSPECTS.length} matched.`);
+      $("s-note").textContent = note() || (done ? t("Everyone has a bird.") : t("{n} of {all} matched.", { n, all: SUSPECTS.length }));
       $("undo").hidden = sent || !S.note || !S.history.length;
-      $("s-go").textContent = sent ? "See my score" : done ? "Submit my entry" : "Submit now";
-      $("fill").hidden = sent || done; $("fill").textContent = n ? "Autofill the rest" : "Autofill all";
+      $("s-go").textContent = t(sent ? "See my score" : done ? "Submit my entry" : "Submit now");
+      $("fill").hidden = sent || done; $("fill").textContent = t(n ? "Autofill the rest" : "Autofill all");
       $("s-go").classList.toggle("quiet", !sent && !done); $("s-go").hidden = !n;
     },
     choose() {
       const name = SUSPECTS[S.at], mine = S.guesses[name], owner = S.peek && holder(S.peek);
-      $("c-title").textContent = `Which bird is ${name}?`;
-      for (const t of $("choose-board").children) {
-        const who = holder(t.dataset.code), on = t.dataset.code === mine;
-        t.classList.toggle("on", on); t.classList.toggle("used", !!who && !on); t.classList.toggle("peek", t.dataset.code === S.peek);
-        t.setAttribute("aria-pressed", on);
-        t.setAttribute("aria-label", bird(t.dataset.code).name + (who && !on ? `, taken by ${who}` : ""));
-        t.querySelector(".tag").textContent = who && !on ? who : "";
+      $("c-title").textContent = t("Which bird is {who}?", { who: name });
+      for (const tile of $("choose-board").children) {
+        const code = tile.dataset.code, who = holder(code), on = code === mine;
+        tile.classList.toggle("on", on); tile.classList.toggle("used", !!who && !on); tile.classList.toggle("peek", code === S.peek);
+        tile.setAttribute("aria-pressed", on);
+        tile.setAttribute("aria-label", who && !on ? t("{bird}, taken by {who}", { bird: named(code), who }) : named(code));
+        tile.querySelector(".tag").textContent = who && !on ? who : "";
       }
       const shown = owner ? S.peek : mine; // a bird someone else already has is shown first, before anything changes
       $("c-img").hidden = !shown; if (shown) $("c-img").src = src(shown);
-      $("c-now").textContent = owner ? `You already chose ${owner}` : mine ? `${name} is the ${bird(mine).name}` : "";
-      $("c-note").textContent = owner ? `for the ${bird(S.peek).name}` : mine ? S.note || "Tap it again to unselect." : S.note || `Tap the bird that is ${name}.`;
+      $("c-now").textContent = owner ? t("You already chose {who}", { who: owner }) : mine ? t("{who} is {bird}", { who: name, bird: the(mine) }) : "";
+      $("c-note").textContent = owner ? t("for {bird}", { bird: the(S.peek) }) : note() || (mine ? t("Tap it again to unselect.") : t("Tap the bird that is {who}.", { who: name }));
       $("c-photos").hidden = !shown || !!owner;
-      if (shown) { $("c-photos").href = photos(bird(shown)); $("c-photos").setAttribute("aria-label", `Google photos of the ${bird(shown).name}, opens in a new tab`); }
-      $("remove").hidden = !shown; $("remove").textContent = owner ? `Keep ${owner}` : "Remove";
-      $("onward").textContent = owner ? `Switch to ${name}` : mine ? "Done" : "Back to the staff"; $("onward").classList.toggle("quiet", !shown);
+      if (shown) { $("c-photos").href = photos(bird(shown)); $("c-photos").setAttribute("aria-label", t("Google photos of {bird}, opens in a new tab", { bird: the(shown) })); }
+      $("remove").hidden = !shown; $("remove").textContent = owner ? t("Keep {who}", { who: owner }) : t("Remove");
+      $("onward").textContent = owner ? t("Switch to {who}", { who: name }) : t(mine ? "Done" : "Back to the staff"); $("onward").classList.toggle("quiet", !shown);
     },
     finish() {
       const n = Object.keys(S.guesses).length, sent = S.score !== null;
-      $("f-title").textContent = sent ? "Congrats!" : "Submit your entry";
-      $("f-sub").textContent = sent ? "Now you are officially a Chez Fifi Birder. Welcome to the CF Audubon Society."
+      $("f-title").textContent = t(sent ? "Congrats!" : "Submit your entry");
+      $("f-sub").textContent = t(sent ? "Now you are officially a Chez Fifi Birder. Welcome to the CF Audubon Society."
         : n === SUSPECTS.length ? "All 35 matched. Once you submit, your matches are final."
-        : `${n} of ${SUSPECTS.length} matched. Blanks count as wrong, and once you submit, your matches are final.`;
+        : "{n} of {all} matched. Blanks count as wrong, and once you submit, your matches are final.", { n, all: SUSPECTS.length });
       $("form").hidden = sent; $("after").hidden = !sent; $("submit").disabled = !n;
-      if (sent) { $("score").textContent = `${S.score}% correct`; $("post").hidden = !!S.posted; signing(); if (!sheet) makeSheet(); }
+      if (sent) { $("score").textContent = t("{n}% correct", { n: S.score }); $("post").hidden = !!S.posted; signing(); if (!sheet) makeSheet(); }
     },
     leaders() {
       const playing = Object.keys(S.guesses).length;
-      $("l-back").textContent = S.score !== null ? "Back to my score" : playing ? "Back to my entry" : "Enter now";
+      $("l-back").textContent = t(S.score !== null ? "Back to my score" : playing ? "Back to my entry" : "Enter now");
       $("l-back").href = S.score !== null ? "#finish" : playing ? "#staff" : "#start";
       loadBoard();
     }
@@ -112,7 +120,7 @@
   };
   async function loadBoard() {
     const list = $("ranks");
-    $("l-sub").textContent = list.children.length ? "" : "Consulting the records…";
+    $("l-sub").textContent = list.children.length ? "" : t("Consulting the records…");
     try {
       // The sheet keeps every score. Here each name counts once, at its best, and only the top ten show.
       const best = new Map(), same = s => s.trim().toLowerCase();
@@ -120,19 +128,20 @@
       const rows = [...best.values()].sort((a, b) => b.score - a.score), place = s => rows.findIndex(x => x.score === s) + 1; // ties share a place
       const mine = S.posted && best.get(same(S.posted));
       list.replaceChildren(...rows.slice(0, 10).map(x => {
-        const li = document.createElement("li"), cells = [place(x.score), x.name, `${x.score}%`].map(t => Object.assign(document.createElement("span"), { textContent: t }));
+        const li = document.createElement("li"), cells = [place(x.score), x.name, `${x.score}%`].map(textContent => Object.assign(document.createElement("span"), { textContent }));
         li.append(...cells); if (x === mine) li.className = "me";
         return li;
       }));
-      $("l-sub").textContent = !rows.length ? "No entries yet. History awaits."
-        : mine ? `${mine.score > S.score ? `Your best is still ${mine.score}%. ` : ""}You are number ${place(mine.score)} of ${rows.length}.`
-        : rows.length > 10 ? `The top 10 of ${rows.length} entrants. No prize.` : `${rows.length} ${rows.length === 1 ? "entrant" : "entrants"} so far. No prize.`;
-    } catch { $("l-sub").textContent = "The records couldn’t be reached. Try Refresh."; }
+      const all = rows.length;
+      $("l-sub").textContent = !all ? t("No entries yet. History awaits.")
+        : mine ? (mine.score > S.score ? t("Your best is still {n}%.", { n: mine.score }) + " " : "") + t("You are number {n} of {all}.", { n: place(mine.score), all })
+        : t(all > 10 ? "The top 10 of {all} entrants. No prize." : all === 1 ? "1 entrant so far. No prize." : "{all} entrants so far. No prize.", { all });
+    } catch { $("l-sub").textContent = t("The records couldn’t be reached. Try Refresh."); }
   }
   // The email carries whatever name is in the box.
   function signing() {
     if (BOARD.url) $("post-go").disabled = !signed();
-    $("mail").href = mailto(`Aviary results: ${signed() || "an anonymous birder"}, ${S.score}%`, report());
+    $("mail").href = mailto(`Aviary results: ${signed() || "an anonymous birder"}, ${S.score}%`, report("en"));
   }
 
   // The results sheet: one picture with every match, drawn in the browser.
@@ -158,8 +167,8 @@
         x.fillStyle = color; x.fillText(t, cx, y);
       };
       write("Chez Fifi Aviary", W / 2, 132, 84);
-      const day = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-      write(`${name ? `As observed by ${name}` : "As observed by an anonymous birder"}, ${day}`, W / 2, 192, 38, "italic ");
+      const day = new Date().toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long", day: "numeric", year: "numeric" });
+      write(`${t("As observed by {who}", { who: name || t("an anonymous birder") })}, ${day}`, W / 2, 192, 38, "italic ");
       SUSPECTS.forEach((s, i) => {
         const cx = 60 + cw * (i % 5) + cw / 2, top = 226 + ch * Math.floor(i / 5), p = pics[i];
         if (p) {
@@ -169,16 +178,16 @@
           x.globalCompositeOperation = "source-over";
         } else write("?", cx, top + 118, 76, "", cw, "#a8926c");
         write(s, cx, top + 207, 35, "", cw - 16);
-        write(p ? `${bird(guesses[s]).name} (${guesses[s]})` : "No guess", cx, top + 235, 23, "italic ", cw - 12, "#6a5238");
+        write(p ? `${named(guesses[s])} (${guesses[s]})` : t("No guess"), cx, top + 235, 23, "italic ", cw - 12, "#6a5238");
       });
-      write(`${Object.keys(guesses).length} of ${SUSPECTS.length} matched, ${S.score}% correct. No prize.`, W / 2, H - 62, 30, "italic ", W, "#6a5238");
+      write(t("{n} of {all} matched, {score}% correct. No prize.", { n: Object.keys(guesses).length, all: SUSPECTS.length, score: S.score }), W / 2, H - 62, 30, "italic ", W, "#6a5238");
       const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", .9));
       if (mine !== turnNo || !blob) return;
-      sheet = new File([blob], `Chez Fifi Aviary - ${name.replace(/[^\p{L}\p{N} ._-]/gu, "") || "results"}.jpg`, { type: "image/jpeg" });
+      sheet = new File([blob], `Chez Fifi Aviary - ${name.replace(/[^\p{L}\p{N} ._-]/gu, "") || t("results")}.jpg`, { type: "image/jpeg" });
       const old = $("sheet").src; $("sheet").src = URL.createObjectURL(sheet); $("sheet").hidden = false;
       if (old) URL.revokeObjectURL(old);
       ready();
-    } catch { if (mine === turnNo) $("f-msg").textContent = "The picture couldn’t be made here. Copy as text still works."; }
+    } catch { if (mine === turnNo) $("f-msg").textContent = t("The picture couldn’t be made here. Copy as text still works."); }
   }
 
   function current() {
@@ -234,7 +243,7 @@
   const calm = matchMedia("(prefers-reduced-motion:reduce)");
   function label() {
     const who = holder(BIRDS[at].code);
-    $("place").textContent = who ? `You matched this one with ${who}` : `${at + 1} of ${BIRDS.length}`;
+    $("place").textContent = who ? t("You matched this one with {who}", { who }) : t("{a} of {b}", { a: at + 1, b: BIRDS.length });
     $("prev").disabled = !at; $("next").disabled = at === BIRDS.length - 1;
   }
   const turn = (i, smooth) => track.scrollTo({ left: i * track.clientWidth, behavior: smooth && !calm.matches ? "smooth" : "instant" });
@@ -242,7 +251,7 @@
     at = BIRDS.findIndex(b => b.code === code);
     $("look").showModal(); turn(at); label(); track.focus({ preventScroll: true });
   }
-  track.innerHTML = BIRDS.map(b => `<div class="big"><img src="${src(b.code)}" alt="" loading="lazy"><div><p>Plate ${b.code}</p><h2>${b.name}</h2><a class="btn quiet" target="_blank" rel="noopener" href="${photos(b)}">See how this bird slays irl</a></div></div>`).join("");
+  track.innerHTML = BIRDS.map(b => `<div class="big"><img src="${src(b.code)}" alt="" loading="lazy"><div><p><span>Plate</span> ${b.code}</p><h2>${b.name}</h2><a class="btn quiet" target="_blank" rel="noopener" href="${photos(b)}">See how this bird slays irl</a></div></div>`).join("");
   track.onscroll = () => {
     const i = Math.max(0, Math.min(BIRDS.length - 1, Math.round(track.scrollLeft / (track.clientWidth || 1))));
     if (i !== at) { at = i; label(); }
@@ -257,16 +266,15 @@
   $("shut").onclick = () => $("look").close();
 
   async function copy(b, text) {
-    const was = b.dataset.was ??= b.textContent;
-    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.textContent = "Couldn’t copy"; }
-    setTimeout(() => b.textContent = was, 1800);
+    try { await navigator.clipboard.writeText(text); b.textContent = t("Copied"); } catch { b.textContent = t("Couldn’t copy"); }
+    setTimeout(() => b.textContent = t("Copy as text"), 1800);
   }
 
   $("bird-board").onclick = e => { const b = e.target.closest(".tile"); if (b) look(b.dataset.code); };
   const open = i => { S.at = i; S.note = S.peek = ""; $("choose-board").scrollTop = 0; location.hash = "choose"; };
   function unmatch(name) {
-    const was = bird(S.guesses[name]).name;
-    assign(name, ""); S.note = `${name} is no longer the ${was}.`; show();
+    const was = S.guesses[name];
+    assign(name, ""); S.note = () => t("{who} is no longer {bird}.", { who: name, bird: the(was) }); show();
   }
   $("staff-board").onclick = e => {
     const x = e.target.closest(".x"), t = e.target.closest(".tile");
@@ -286,7 +294,7 @@
   $("onward").onclick = () => {
     if (S.peek) {
       const from = holder(S.peek);
-      assign(SUSPECTS[S.at], S.peek); S.peek = ""; S.note = `${from} needs a new bird now.`; show();
+      assign(SUSPECTS[S.at], S.peek); S.peek = ""; S.note = () => t("{who} needs a new bird now.", { who: from }); show();
     } else { S.note = ""; location.hash = "staff"; }
   };
   $("fill").onclick = () => {
@@ -294,21 +302,21 @@
     for (let i = spare.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [spare[i], spare[j]] = [spare[j], spare[i]]; }
     S.history = [...S.history, { guesses: { ...S.guesses }, at: S.at }].slice(-50);
     people.forEach((s, i) => { S.guesses[s] = spare[i]; });
-    S.note = `Filled ${people.length} at random.`; show();
+    S.note = () => t("Filled {n} at random.", { n: people.length }); show();
   };
   $("s-go").onclick = () => { location.hash = "finish"; };
-  $("undo").onclick = () => { const h = S.history.pop(); if (h) { S.guesses = h.guesses; S.note = "Undone."; show(); } };
+  $("undo").onclick = () => { const h = S.history.pop(); if (h) { S.guesses = h.guesses; S.note = () => t("Undone."); show(); } };
   let typing;
   $("who").oninput = () => { signing(); clearTimeout(typing); typing = setTimeout(makeSheet, 400); };
   $("post").onsubmit = async e => {
     e.preventDefault();
     const name = signed(), b = $("post-go"); if (!name || b.disabled) return;
-    b.disabled = true; $("p-msg").textContent = "Posting…"; $("who").blur();
+    b.disabled = true; $("p-msg").textContent = t("Posting…"); $("who").blur();
     try {
       const r = await api("", { method: "POST", body: JSON.stringify({ name, score: S.score }) });
       if (!r.ok) throw r.error;
-      S.posted = r.name; $("p-msg").textContent = "Posted."; location.hash = "leaders";
-    } catch { $("p-msg").textContent = "That didn’t post. Check your connection and try again."; b.disabled = false; }
+      S.posted = r.name; $("p-msg").textContent = t("Posted."); location.hash = "leaders";
+    } catch { $("p-msg").textContent = t("That didn’t post. Check your connection and try again."); b.disabled = false; }
   };
   $("l-again").onclick = loadBoard;
   $("submit").onclick = () => {
@@ -317,22 +325,23 @@
     show(true);
   };
   const mailto = (subject, body) => `mailto:${SAM_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
-  const report = () => `Chez Fifi Aviary, as observed by ${signed() || "an anonymous birder"} (${S.score}% correct)\n\n` + SUSPECTS.map(s => `${s} – ${S.guesses[s] ? bird(S.guesses[s]).name : "?"}`).join("\n");
+  // The email goes to Sam in English whatever language the player uses, so every entry arrives in one format.
+  const report = (l = lang) => `Chez Fifi Aviary. ${t("As observed by {who}", { who: signed() || t("an anonymous birder", {}, l) }, l)} (${t("{n}% correct", { n: S.score }, l)})\n\n` + SUSPECTS.map(s => `${s} – ${S.guesses[s] ? named(S.guesses[s], l) : "?"}`).join("\n");
   $("copy").onclick = e => copy(e.currentTarget, report());
-  $("mail").onclick = () => { $("f-msg").textContent = `Press send in your email. No email app? Copy it to ${SAM_EMAIL}`; };
+  $("mail").onclick = () => { $("f-msg").textContent = t("Press send in your email. No email app? Copy it to {to}", { to: SAM_EMAIL }); };
   $("save").onclick = async () => {
-    const hold = "Couldn’t save it here. Copy as text still works.";
+    const hold = t("Couldn’t save it here. Copy as text still works.");
     if (window.claude?.use) { // the claude.ai preview has its own way to save files
       try {
         const d = await window.claude.use("downloads");
         if (!d) throw 0;
-        await d.save({ filename: sheet.name, data: sheet }); $("f-msg").textContent = "Saved. You can attach it to your email.";
+        await d.save({ filename: sheet.name, data: sheet }); $("f-msg").textContent = t("Saved. You can attach it to your email.");
       } catch { $("f-msg").textContent = hold; }
       return;
     }
     const a = document.createElement("a");
     a.href = $("sheet").src; a.download = sheet.name; document.body.append(a); a.click(); a.remove();
-    $("f-msg").textContent = "Saved. You can attach it to your email.";
+    $("f-msg").textContent = t("Saved. You can attach it to your email.");
   };
   document.querySelectorAll("[data-notice]").forEach(b => b.onclick = () => $("notice").showModal());
   $("n-shut").onclick = () => $("notice").close();
@@ -341,9 +350,33 @@
   $("again").onclick = $("replay").onclick = e => {
     const b = e.currentTarget;
     clearTimeout(sure);
-    if (b.textContent === "Start over") { b.textContent = "Erase all?"; sure = setTimeout(() => b.textContent = "Start over", 3000); return; }
-    b.textContent = "Start over"; S = fresh(); sheet = null; turnNo++; $("sheet").hidden = true; $("who").value = ""; document.body.classList.remove("opened"); location.hash = "start";
+    const calmDown = () => { delete b.dataset.sure; b.textContent = t("Start over"); };
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = t("Erase all?"); sure = setTimeout(calmDown, 3000); return; }
+    calmDown(); S = fresh(); sheet = null; turnNo++; $("sheet").hidden = true; $("who").value = ""; document.body.classList.remove("opened"); location.hash = "start";
   };
+
+  // Everything written into the page keeps its English original, so switching either way is exact.
+  const words = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (const b of BIRDS) ES[b.name] = named(b.code, "es");
+  while (walk.nextNode()) { const n = walk.currentNode, en = n.data.trim(); if (ES[en]) words.push(() => { n.data = n.data.replace(n.data.trim(), t(en)); }); }
+  for (const a of ["aria-label", "alt", "placeholder"]) document.querySelectorAll(`[${a}]`).forEach(e => {
+    const en = e.getAttribute(a), page = en.match(/^Page (\d) of 4$/);
+    if (page) words.push(() => e.setAttribute(a, t("Page {n} of 4", { n: page[1] })));
+    else if (ES[en]) words.push(() => e.setAttribute(a, t(en)));
+  });
+  function speak(l) {
+    lang = l; document.documentElement.lang = l;
+    words.forEach(f => f());
+    for (const id of ["again", "replay"]) if (!$(id).dataset.sure) $(id).textContent = t("Start over");
+    $("copy").textContent = t("Copy as text");
+    document.querySelectorAll("[data-lang]").forEach(b => { b.textContent = l === "es" ? "English" : "Español"; b.lang = l === "es" ? "en" : "es"; });
+  }
+  document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
+    speak(lang === "es" ? "en" : "es");
+    $("f-msg").textContent = $("p-msg").textContent = ""; sheet = null; // the picture is redrawn in the new language
+    document.body.classList.add("opened");
+    draw[current()]();
+  });
 
   addEventListener("hashchange", () => show(true));
   // Nothing is stored: every visit starts at the cover with no matches.
@@ -351,5 +384,6 @@
   if (location.hash && location.hash !== "#leaders") location.hash = ""; // a shared link can open the leaderboard directly
   if (!BOARD.url) document.querySelectorAll(".go-board, #post-go").forEach(e => e.remove());
   $("who").value = "";
+  speak(lang);
   show();
 }
